@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f3ed">
+<title>ChordRipper · Guitar chords</title>
+<style>
+:root{color-scheme:light;--paper:#f5f3ed;--card:#fffefa;--ink:#252b21;--muted:#62685e;--line:#dfdfd4;--forest:#25382b;--lime:#e1edaa;--green:#334d37;--accent:#3c5337;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--paper);color:var(--ink)}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button,a,input{touch-action:manipulation}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #588049;outline-offset:4px}.shell{width:min(1120px,calc(100% - 56px));margin:auto}.top{height:75px;border-bottom:1px solid var(--line);display:flex;align-items:center}.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:inline-flex;gap:11px;align-items:center;font-size:20px;font-weight:800;letter-spacing:-.055em}.logo{width:36px;height:36px;display:grid;place-items:center;background:var(--forest);border-radius:10px;color:var(--lime)}.logo i{width:17px;height:18px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 5px),repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 6px);border-right:1px solid;transform:rotate(-24deg);display:block}.quiet{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 13px;border-radius:8px;font-size:14px;font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}.quiet:hover{background:#eeeee3}.hero{padding:47px 0 34px}h1,h2,h3,p{margin:0}h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(41px,6vw,74px);letter-spacing:-.07em;font-weight:500;line-height:.99}.hero p{color:var(--muted);margin:14px 0 23px;font-size:17px}.search{display:flex;gap:8px;padding:6px;background:var(--card);border:1px solid #d6d8ca;border-radius:13px;box-shadow:0 4px 10px #2f43200a;max-width:800px}.magnifier{flex:none;width:16px;height:16px;border:2px solid #64705e;border-radius:50%;margin:auto 4px auto 11px;position:relative}.magnifier:after{content:'';width:7px;height:2px;background:#64705e;position:absolute;right:-5px;bottom:-3px;transform:rotate(45deg)}.search input{flex:1;width:0;min-width:0;border:0;background:transparent;padding:10px;color:var(--ink);outline:none}.search:focus-within{box-shadow:0 0 0 3px #cad7b8}.primary{border:0;background:var(--forest);color:white;border-radius:8px;padding:12px 20px;font-weight:720;white-space:nowrap}.primary:hover{background:#364f3c}.samples{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:15px;font-size:14px;color:var(--muted)}.chip{border:1px solid var(--line);background:transparent;border-radius:24px;color:var(--green);padding:5px 11px;line-height:1.25}.chip:hover,.chip[aria-pressed=true]{background:#e9ecde;border-color:#cbd3be}.status{margin-top:17px;font-size:14px;color:var(--green);display:flex;align-items:center;flex-wrap:wrap;gap:10px}.status.busy:before{content:'';width:13px;height:13px;border:2px solid #c7d3b9;border-top-color:var(--green);border-radius:50%;animation:spin .85s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.results{margin-top:14px;max-width:800px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.result{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:var(--ink)}.result:last-child{border-bottom:0}.result:hover{background:#f0f1e8}.result span{display:block;font-size:13px;color:var(--muted);margin-top:3px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 298px;gap:20px;align-items:start;padding-bottom:50px}.chart,.tools{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}.songhead{background:var(--forest);color:#fafbf1;padding:25px 26px 23px}.songhead .wrap{align-items:flex-start}.source{font-size:13px;font-weight:650;color:#d1dbba;margin-bottom:8px}.songhead h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,4.2vw,51px);line-height:1;letter-spacing:-.055em;font-weight:500;overflow-wrap:anywhere}.songhead .quiet{background:transparent;color:#f4f7e8;border-color:#657460}.songhead .quiet:hover{background:#3c5041}.metadata{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:15px;color:#d9dfd3;font-size:14px}.capo{color:var(--lime);font-weight:750}.sheethead{padding:16px 25px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}.sheethead h3,.tools h3{font-size:16px;font-weight:760;letter-spacing:-.02em}.sheethead span{font-size:13px;color:var(--muted);text-align:right}.chartbody{height:405px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#a3ad98 transparent;scrollbar-width:thin;padding:4px 24px 24px}.section{margin:11px 0 19px}.section h4{display:flex;align-items:center;gap:10px;margin:0 0 8px;color:var(--muted);font-size:13px;font-weight:700}.section h4:after{content:'';height:1px;background:#edeee5;flex:1}.measures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.measure{background:#eeefe5;color:#293d2d;border-radius:7px;min-height:47px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:5px 3px}.measure b{font-size:18px;font-weight:780;letter-spacing:-.04em}.measure small{font-size:11px;color:#53634e;white-space:nowrap}.measure.timed{border:0;flex-direction:column;gap:0;padding:7px 3px;min-height:57px;text-align:center}.measure.timed:hover,.measure.timed.active{background:var(--lime)}.sidebar{display:grid;gap:15px}.tools{padding:18px}.toolrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.hint{font-size:13px;color:var(--muted);line-height:1.45;margin-top:6px}.toggle{width:44px;height:25px;flex:none;background:#b6bbae;border-radius:16px;border:0;padding:3px;display:flex;align-items:center}.toggle:after{content:'';width:19px;height:19px;background:#fff;border-radius:100%;box-shadow:0 1px 4px #0003;transition:transform .16s}.toggle[aria-checked=true]{background:var(--green)}.toggle[aria-checked=true]:after{transform:translateX(19px)}.divider{border-top:1px solid var(--line);margin:16px 0}.speed{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}.speed input{width:100%;min-width:30px;accent-color:var(--green);cursor:pointer}.scrollers{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:12px}.scrollers .primary{padding:9px 11px;background:var(--lime);color:#26351d;font-size:14px}.scrollers .primary:hover{background:#d2e38e}.shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.shape{min-height:82px;border:1px solid #eceee3;background:#f9f9f3;border-radius:8px;padding:5px 2px 3px;text-align:center;font-size:13px;font-weight:750;overflow-wrap:anywhere}.shape svg{display:block;margin:2px auto 0;width:100%;height:57px;max-width:65px}.shape .no-diagram{font-size:11px;font-weight:400;color:var(--muted);margin-top:8px}.video{padding:0;aspect-ratio:16/9;background:#222}.video iframe{display:block;width:100%;height:100%;border:0}.footer{padding:0 0 24px;color:var(--muted);font-size:13px}.notice{padding:12px 16px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}.progress{height:3px;background:#e5ebdd}.progress span{display:block;width:0;height:100%;background:#6c8754}.when-mobile{display:none}
+@media(max-width:800px){.hero{padding-top:32px}.workspace{grid-template-columns:minmax(0,1fr) 245px;gap:12px}.shell{width:calc(100% - 32px)}.songhead{padding:20px}.chartbody{padding-inline:15px}.sheethead{padding-inline:15px}.tools{padding:14px}.songhead .wrap{flex-wrap:wrap}}
+@media(max-width:625px){.top{height:63px}.workspace{grid-template-columns:1fr}.sidebar{grid-row:1;grid-template-columns:1fr}.shapebox{display:none}.chartbody{height:52dvh;min-height:245px}.hero p{font-size:15px}.hero{padding-bottom:22px}.tools{padding:12px 15px}.tools .divider{margin:10px 0}.hero h1{font-size:clamp(40px,10.7vw,60px)}.scrollers{margin-top:8px}.search .primary{padding-inline:10px;font-size:14px}.search input{padding-inline:4px;font-size:16px}.when-mobile{display:inline-flex}.top .quiet{font-size:13px;padding-inline:8px}.workspace{padding-bottom:25px}.shape{min-height:78px}.shapebox.shown{display:block;grid-row:3}.sheethead span{max-width:52%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+.lyric{display:flex;align-items:baseline;flex-wrap:wrap;gap:0;min-height:45px;margin:6px 0;font-size:clamp(16px,2vw,20px);line-height:1.35;unicode-bidi:isolate}.word-run{display:inline-grid;align-items:end;grid-template-rows:23px auto;vertical-align:baseline;white-space:pre-wrap;min-width:0;max-width:100%;overflow-wrap:anywhere}.word-run b{color:#315e38;font-size:.84em;letter-spacing:.01em;align-self:end;min-width:1.8em;margin-inline-end:.18em}.word-run span{min-height:1.35em}.lyric .no-chord{align-self:end;white-space:pre-wrap}.section.lyric-section{margin:13px 0 24px}.chartbody{height:min(54dvh,540px);min-height:300px}.import{position:fixed;inset:0;width:min(560px,calc(100% - 30px));padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 18px 100px #16231466}.import::backdrop{background:#141f18aa}.import form{display:grid;gap:10px}.import label{display:grid;gap:5px;font-size:14px;font-weight:650}.import input,.import textarea{width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:6px}.import menu{padding:0;margin:0;display:flex;gap:7px;justify-content:flex-end}.footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lyric-intro{font-size:14px;color:var(--muted);margin:0 0 4px}.result.fallback{text-decoration:none}.source-actions{display:flex;gap:8px;flex-wrap:wrap}
+#verification{font-size:.875rem;line-height:1.5;padding:.35rem 0;color:#394d38} #verification button{margin-inline-start:.4rem}
+</style>
+<style>
+.top-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}.result,.sheethead span{text-align:start}.toggle:after{transform:none}[dir=rtl] .toggle[aria-checked=true]:after{transform:translateX(-19px)}.lyric{direction:ltr}.lyric[dir=rtl]{direction:rtl}.word-run{text-align:start}.word-run b[dir=ltr]{unicode-bidi:isolate;justify-self:start}.shape[dir=ltr]{unicode-bidi:isolate}.songhead h2:lang(he),h1:lang(he){font-family:system-ui,sans-serif;letter-spacing:-.035em;font-weight:650}.chartbody:focus-visible{outline-offset:-3px}.mode-note{font-size:13px!important;margin:9px 0 0!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="shell wrap"><div class="brand" dir="ltr"><span class="logo" aria-hidden="true"><i></i></span>ChordRipper</div><div class="top-actions"><button class="quiet" id="language" type="button" lang="he">עברית</button><button class="quiet" id="upload" type="button" data-label="Analyze audio file">Analyze audio file</button></div><input hidden id="file" type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg"></div></header>
+<main class="shell">
+<section class="hero" aria-labelledby="headline">
+  <h1 id="headline" data-label="Find a song. Play it.">Find a song. Play it.</h1>
+  <p data-label="Search by song title and artist to find guitar chords.">Search by song title and artist to find guitar chords.</p>
+  <form class="search" id="search"><i class="magnifier" aria-hidden="true"></i><input id="query" dir="auto" aria-label="Song, artist or YouTube link" placeholder="Song title and artist" maxlength="300" required><button class="primary" type="submit" data-label="Find song">Find song</button></form>
+  <div class="samples" id="samples"><span data-label="Try a song">Try a song</span></div>
+  <div id="status" class="status" aria-live="polite" hidden></div><div id="results" class="results" aria-label="Search results" hidden></div>
+</section>
+<div class="workspace">
+  <article class="chart" aria-labelledby="songTitle">
+    <div class="songhead"><div class="wrap"><div><p class="source" id="source" dir="auto"></p><h2 id="songTitle" dir="auto"></h2></div><a class="quiet" id="youtube" target="_blank" rel="noopener noreferrer" data-label="Watch on YouTube">Watch on YouTube</a></div><div class="metadata" id="metadata"></div></div>
+    <div id="video" class="video" hidden></div>
+    <div class="sheethead"><h3 id="sheetLabel">Lyrics & chords</h3><span id="chartNote"></span></div>
+    <div id="verification" hidden aria-live="polite"><span id="checks"></span> <button id="verifyAudio" class="quiet" type="button" data-label="Check against the same audio file">Check against the same audio file</button><input id="verifyFile" type="file" accept="audio/*" hidden></div>
+    <div class="chartbody" id="sheet" tabindex="0" aria-label="Scrollable guitar chord chart"></div>
+    <div class="notice" id="catalogCredit" hidden><a href="https://huggingface.co/datasets/ailsntua/Chordonomicon" target="_blank" rel="noopener noreferrer">Chordonomicon</a> · <a href="https://huggingface.co/datasets/GildasLeDrogoff/spotify-huge-track-analysis-dataset" target="_blank" rel="noopener noreferrer" data-label="Track metadata">Track metadata</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a></div>
+    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+  </article>
+  <aside class="sidebar" aria-label="Guitar practice controls">
+    <div class="tools"><div class="toolrow"><h3 id="simplifyLabel" data-label="Simplify chords">Simplify chords</h3><button type="button" class="toggle" id="simplify" role="switch" aria-checked="false" aria-labelledby="simplifyLabel" aria-describedby="shapeHint"></button></div><p id="shapeHint" class="hint"></p>
+      <div class="divider"></div><h3 data-label="Auto-scroll">Auto-scroll</h3><label class="speed"><span data-label="Slow">Slow</span><input id="speed" type="range" min="8" max="112" value="34" aria-label="Auto-scroll speed"><span data-label="Fast">Fast</span></label><div class="scrollers"><button class="primary" id="scroll" type="button" aria-pressed="false">Start scrolling</button><button class="quiet" id="reset" type="button" data-label="Back to top">Back to top</button></div>
+    </div>
+    <div class="tools shapebox" id="shapeBox"><h3 data-label="Guitar shapes">Guitar shapes</h3><p class="hint" data-label="Strings shown from low E to high E.">Strings shown from low E to high E.</p><div class="shapes" id="shapes"></div></div>
+  </aside>
+</div>
+<div class="footer"><button class="quiet when-mobile" id="mobileShapes" type="button" aria-expanded="false">Show guitar shapes</button><button class="quiet" id="pasteChart" type="button" data-label="Paste a chart">Paste a chart</button><button class="quiet" id="listenTab" type="button" hidden>Listen to YouTube tab</button></div>
+<dialog class="import" id="chartDialog"><form id="chartForm"><h2 data-label="Paste a chart">Paste a chart</h2><label><span data-label="Song title">Song title</span><input id="chartName" dir="auto" required maxlength="180"></label><label><span data-label="Lyrics and chords">Lyrics and chords</span><textarea id="chartInput" dir="auto" rows="8" maxlength="40000" required placeholder="[G]Amazing grace, how [C]sweet the [G]sound"></textarea></label><p class="hint" data-label="Put each chord in brackets right before the word it goes over.">Put each chord in brackets right before the word it goes over.</p><menu><button class="quiet" type="button" id="closeChart" data-label="Cancel">Cancel</button><button class="primary" type="submit" data-label="Open chart">Open chart</button></menu></form></dialog>
+</main>
+<script>
+window.CHORDRIPPER_LOCAL=true;
+</script><script>
+'use strict';
+
+window.songSheets = (() => {
+  function chartFromText(text) {
+    return text.trim().split(/\r?\n\s*\r?\n/).filter(Boolean).map(block=>({lines:block.split(/\r?\n/).map(line=>{
+      const pieces=[];
+      const matches=[...line.matchAll(/\[([A-G][#b]?[A-Za-z0-9+#/()-]*)\]/g)];
+      if (matches[0]?.index>0) pieces.push({text:line.slice(0,matches[0].index)});
+      matches.forEach((mark,index)=>pieces.push({chord:mark[1],text:line.slice(mark.index+mark[0].length,matches[index+1]?.index ?? line.length)}));
+      return pieces.length?pieces:[{text:line}];
+    })}));
+  }
+
+  function parseLrc(text,duration) {
+    const entries=[];
+    for (const row of String(text||'').split(/\r?\n/)) {
+      const marks=[...row.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+      const last=marks.at(-1);
+      const raw=last?row.slice(last.index+last[0].length).trim():'';
+      const tokens=[...raw.matchAll(/<(\d+):(\d+(?:\.\d+)?)>([^<]*)/g)];
+      const words=tokens.filter(token=>token[3].trim()).map(token=>({start:Number(token[1])*60+Number(token[2]),text:token[3].trim()}));
+      const line=raw.replace(/<\d+:\d+(?:\.\d+)?>/g,'').trim();
+      for (const match of marks) entries.push({start:Number(match[1])*60+Number(match[2]),text:line,words});
+    }
+    entries.sort((a,b)=>a.start-b.start);
+    return entries.flatMap((entry,index)=>entry.text?[{...entry,end:entries[index+1]?.start ?? Math.max(entry.start+3,Number(duration)||0)}]:[]);
+  }
+
+  function lyricTokens(lyric,changes) {
+    if (!changes.length) return [{text:lyric.text}];
+    const words=[...lyric.text.matchAll(/\S+/gu)];
+    if (!words.length) return changes.map(({chord})=>({chord,text:''}));
+    let cursor=0;
+    const timed=(lyric.words||[]).flatMap(word=>{
+      const string=word.text?.trim();
+      if (!string) return [];
+      const offset=lyric.text.toLocaleLowerCase().indexOf(string.toLocaleLowerCase(),cursor);
+      if (offset<0) return [];
+      cursor=offset+string.length;
+      return [{start:word.start,offset}];
+    });
+    const marks=new Map();
+    changes.forEach(change=>{
+      const elapsed=Math.max(0,change.start-lyric.start);
+      const estimated=words[Math.min(words.length-1,Math.floor(elapsed/Math.max(.1,lyric.end-lyric.start)*words.length))].index;
+      const next=timed.find(word=>word.start>change.start && word.start-change.start<=.18);
+      const previous=timed.findLast(word=>word.start<=change.start);
+      const actual=(next && (!previous || next.start-change.start<change.start-previous.start)?next:previous || timed[0])?.offset;
+      const offset=actual ?? estimated;
+      marks.set(offset,[...(marks.get(offset)||[]),change.chord]);
+    });
+    const tokens=[];
+    const positions=[...marks.keys()].sort((a,b)=>a-b);
+    if (positions[0]>0) tokens.push({text:lyric.text.slice(0,positions[0])});
+    positions.forEach((offset,index)=>marks.get(offset).forEach((chord,chordIndex,stack)=>tokens.push({chord,text:chordIndex===stack.length-1?lyric.text.slice(offset,positions[index+1]??lyric.text.length):''})));
+    return tokens;
+  }
+
+  function alignSongLyrics(lyrics,chords) {
+    const sections=[];
+    let chordIndex=0,active;
+    for (let index=0;index<lyrics.length;index++) {
+      const lyric=lyrics[index];
+      const previous=lyrics[index-1];
+      if (!previous || index%4===0 || lyric.start-previous.end>2.2) sections.push({lines:[]});
+      const block=sections.at(-1);
+      const before=[];
+      while (chordIndex<chords.length && chords[chordIndex].start<lyric.start-.18) {
+        active=chords[chordIndex++];
+        before.push(active);
+      }
+      if (before.length>1 || (before.length && previous && lyric.start-previous.end>2.2)) block.lines.push(before.map(({chord})=>({chord,text:''})));
+      const changes=[];
+      const end=Math.min(lyric.end,lyrics[index+1]?.start ?? Infinity);
+      while (chordIndex<chords.length && chords[chordIndex].start<end-.06) changes.push(chords[chordIndex++]);
+      if (active && (!changes[0] || changes[0].start-lyric.start>.2)) changes.unshift({...active,start:lyric.start});
+      if (changes.length) active=changes.at(-1);
+      block.lines.push(lyricTokens(lyric,changes));
+    }
+    if (chordIndex<chords.length) sections.push({label:'Outro',lines:[chords.slice(chordIndex).map(({chord})=>({chord,text:''}))]});
+    return sections;
+  }
+  function practiceSheet(text,sections) {
+    const blocks=text.trim().split(/\r?\n\s*\r?\n/).map(block=>block.split(/\r?\n/));
+    const vocal=sections.filter(s=>! /^(intro|outro|instrumental|solo|interlude|פתיחה|סיום|מעבר כלי)\b/iu.test(s.label));
+    const groups=vocal.length?vocal:sections;
+    function fit(lines,bars) {
+      const chords=bars.map(bar=>typeof bar==='string'?bar:bar.chord);
+      // Without timestamps, treat each lyric line as a phrase. A wordy verse
+      // should not consume the bars belonging to the next line.
+      const changes=chords.flatMap((chord,i)=>i && chords[i-1]===chord?[]:[{chord,start:i*lines.length/chords.length}]);
+      return lines.map((text,i)=>{
+        const start=i,end=i+1;
+        const marks=changes.filter(change=>change.start>=start && change.start<end);
+        if (!marks.length || marks[0].start>start) {
+          const held=changes.findLast(change=>change.start<start);
+          if (held) marks.unshift({...held,start});
+        }
+        return lyricTokens({text,start,end},marks);
+      });
+    }
+    if (groups.length===blocks.length) {
+      let stanza=0;
+      return sections.map(s=>groups.includes(s)?{label:s.label,lines:fit(blocks[stanza++],s.bars)}:s);
+    }
+    const lines=fit(blocks.flat(),groups.flatMap(s=>s.bars));
+    let offset=0;
+    return blocks.map(block=>{
+      const start=offset;
+      offset+=block.length;
+      return {lines:lines.slice(start,offset)};
+    });
+  }
+  return {chartFromText,parseLrc,alignSongLyrics,practiceSheet};
+})();
+
+</script><script>
+'use strict';
+
+globalThis.chordCatalog = (()=>{
+  const api='https://songsearch.chords.wbou.dev';
+  const datasets='https://datasets-server.huggingface.co';
+  const metadata='GildasLeDrogoff/spotify-huge-track-analysis-dataset';
+  const harmony='ailsntua/Chordonomicon';
+  const idPattern=/^[\w-]{1,80}$/;
+  const spotifyId=/^[A-Za-z0-9]{22}$/;
+  const hebrewSheets=[
+    ["אוהבת","גידי גוב","אוהבת-גידי-גוב"],
+    ["בפורים הזה","הדורבנים","בפורים-הזה-הדורבנים"],
+    ["היה חזק","בועז שרעבי","היה-חזק-בועז-שרעבי"],
+    ["היא חזרה בתשובה","מתי כספי","היא-חזרה-בתשובה-מתי-כספי"],
+    ["אהוב יקר","רונית שחר","אהוב-יקר-רונית-שחר"],
+    ["מסמרים ונוצות","מיכה שטרית","מסמרים-ונוצות-מיכה-שטרית"],
+    ["אהבה","דניאל סלומון","אהבה-דניאל-סלומון"],
+    ["על הכנרת בזריחה","אביב גפן","על-הכנרת-בזריחה-אביב-גפן"],
+    ["אתה תותח","שרית חדד","אתה-תותח-שרית-חדד"],
+    ["אתמול היית שונה","שימי תבורי","אתמול-היית-שונה-שימי-תבורי"],
+    ['אדבר איתך','חוה אלברשטיין','אדבר-איתך-חוה-אלברשטיין'],
+    ['בגלל הרוח','שלומי שבת','בגלל-הרוח-שלומי-שבת'],
+    ['אני סולחת',"ג'וזי כץ",'אני-סולחת-גוזי-כץ'],
+    ['אלוהים מרחם על ילדי הגן','מתי כספי, שלמה גרוניך','אלוהים-מרחם-על-ילדי-הגן-מתי-כספי-שלמה'],
+    ['הבלדה על יואל משה סלומון','אריק איינשטיין','הבלדה-על-יואל-משה-סלומון-אריק-איינשט']
+  ].map(([title,artist,slug])=>({title,artist,url:'https://unichord.co.il/shirim/'+encodeURIComponent(slug)+'/'}));
+  const sections={intro:'Intro',verse:'Verse',chorus:'Chorus',prechorus:'Pre-chorus',bridge:'Bridge',outro:'Outro',solo:'Solo',refrain:'Refrain',instrumental:'Instrumental',interlude:'Interlude'};
+
+  function searchKey(value) {
+    return value.normalize('NFKD').toLowerCase().replace(/\p{M}+/gu,'').replace(/['’‘׳״"“”]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  }
+  function labelOf(value) {
+    const text=String(typeof value==='string' ? value : value?.symbol ?? value?.chord ?? value?.label ?? value?.display ?? value?.name ?? '').trim()
+      .replaceAll('♯','#').replaceAll('♭','b').replace(/:maj$/,'').replace(/:min(?=\d|\/|$)/,'m');
+    return /^[A-G][#b]?[\w+°øΔ:#/()\-]{0,23}$/u.test(text) ? text : '';
+  }
+  function chordList(values) {
+    if (typeof values==='string') return values.split(/\s+|[,|]/u).map(labelOf).filter(Boolean);
+    if (!Array.isArray(values)) return [];
+    return values.flatMap(value=>Array.isArray(value)?chordList(value):[labelOf(value)]).filter(Boolean);
+  }
+  function sectionLabel(value) {
+    const name=String(value || 'Chords').trim().replace(/^[<[]|[>\]]$/g,'').replaceAll('_',' ');
+    return sections[name.replace(/[\s-]+/g,'').toLowerCase()] || name.slice(0,65);
+  }
+  function markedSections(text) {
+    const parts=String(text||'').split(/<(\w[\w -]*)>/g);
+    const groups=[];
+    for (let index=0;index<parts.length;index+=2) {
+      const bars=chordList(parts[index]);
+      if (bars.length) groups.push({label:sectionLabel(parts[index-1]||'Progression'),bars});
+    }
+    return groups;
+  }
+  function normalizeSong(data) {
+    const song=data?.song ?? data?.data ?? data;
+    if (!song || typeof song!=='object') return [];
+    const raw=song.sections;
+    let sheet=[];
+    if (Array.isArray(raw)) sheet=raw.flatMap(entry=>{
+      if (typeof entry==='string') return markedSections(entry);
+      const bars=chordList(entry?.chords ?? entry?.bars ?? entry?.progression ?? entry?.sequence ?? entry?.tokens ?? entry?.[1]);
+      return bars.length?[{label:sectionLabel(entry.label ?? entry.name ?? entry.section ?? entry.type ?? entry[0]),bars}]:[];
+    });
+    else if (raw && typeof raw==='object') sheet=Object.entries(raw).flatMap(([label,entry])=>{
+      const bars=chordList(entry?.chords ?? entry?.progression ?? entry);
+      return bars.length?[{label:sectionLabel(label),bars}]:[];
+    });
+    if (sheet.length) return sheet;
+    if (typeof song.chords==='string') return markedSections(song.chords);
+    const bars=chordList(song.chords);
+    return bars.length?[{label:'Chords used',bars}]:[];
+  }
+  async function request(url,signal) {
+    const response=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(6500)])});
+    if (!response.ok) throw new Error(`Chord catalog returned ${response.status}.`);
+    return response.json();
+  }
+  function primaryResults(data) {
+    const rows=Array.isArray(data)?data:data?.results ?? data?.songs ?? data?.items ?? data?.matches ?? data?.data;
+    if (!Array.isArray(rows)) return [];
+    return rows.flatMap(row=>{
+      const song=row.song ?? row;
+      const id=String(song.id ?? song.song_id ?? song.trackId ?? song.track_id ?? '');
+      const title=song.title ?? song.track_name ?? song.trackName ?? song.name;
+      const artist=song.artist ?? song.artist_name ?? song.artistName ?? song.artists;
+      return idPattern.test(id) && typeof title==='string' && title.trim() ? [{id,title,artist:typeof artist==='string'?artist:'',record:normalizeSong(song)}] : [];
+    });
+  }
+  function datasetURL(base,path,dataset,params) {
+    return `${base}/${path}?`+new URLSearchParams({dataset,config:'default',split:'train',...params});
+  }
+  function relevant(query,song) {
+    const terms=searchKey(query).split(' ').filter(Boolean);
+    const title=searchKey(song.title), artist=searchKey(song.artist);
+    const found=new Set(`${title} ${artist}`.split(' '));
+    return terms.length && terms.every(term=>found.has(term)) && title.split(' ').some(term=>terms.includes(term));
+  }
+  async function publishedHebrew(query,{base,signal}={}) {
+    if (!/\p{Script=Hebrew}/u.test(query)) return [];
+    let songs=hebrewSheets;
+    if (base==='/catalog') {
+      try {
+        const rows=await request('/catalog/hebrew?'+new URLSearchParams({q:query}),signal);
+        songs=[...rows,...songs];
+      } catch { signal.throwIfAborted(); }
+    }
+    return [...new Map(songs.filter(song=>relevant(query,song)).map(song=>[song.url,song])).values()]
+      .sort((a,b)=>Number(searchKey(b.title)===searchKey(query))-Number(searchKey(a.title)===searchKey(query))).slice(0,8);
+  }
+  async function find(query,{base=api,signal}={}) {
+    try {
+      const results=primaryResults(await request(`${base}/api/search?`+new URLSearchParams({q:query,limit:'8'}),signal));
+      const matched=results.filter(song=>relevant(query,song));
+      if (matched.length) return matched;
+    } catch { signal.throwIfAborted(); }
+    return findDatasetCharts(query,{base,signal});
+  }
+  async function findDatasetCharts(query,{base,signal}) {
+    const origin=base==='/catalog'?'/catalog/datasets':datasets;
+    const payload=await request(datasetURL(origin,'search',metadata,{query,length:'24'}),signal);
+    const tracks=(payload.rows || []).flatMap(({row})=>{
+      if (!spotifyId.test(row?.track_id || '') || typeof row?.track_name!=='string' || typeof row?.artist_name!=='string') return [];
+      return [{id:row.track_id,title:row.track_name,artist:row.artist_name,popularity:Number(row.track_popularity)||0}];
+    }).filter(song=>relevant(query,song)).sort((a,b)=>b.popularity-a.popularity);
+    const ids=[...new Set(tracks.map(track=>track.id))].slice(0,12);
+    if (!ids.length) return [];
+    const where=ids.map(id=>`"spotify_song_id"='${id}'`).join(' OR ');
+    const charts=await request(datasetURL(origin,'filter',harmony,{where,length:'40'}),signal);
+    const byId=new Map();
+    for (const {row} of charts.rows || []) {
+      const record=normalizeSong(row);
+      if (record.length && !byId.has(row.spotify_song_id)) byId.set(row.spotify_song_id,record);
+    }
+    const unique=new Set();
+    return tracks.flatMap(song=>{
+      const key=searchKey(`${song.title} ${song.artist}`);
+      if (unique.has(key) || !byId.has(song.id)) return [];
+      unique.add(key);
+      return [{...song,record:byId.get(song.id)}];
+    }).slice(0,8);
+  }
+  async function chart(song,{base=api,signal}={}) {
+    const ordered=record=>record?.some(section=>section.label!=='Chords used');
+    if (ordered(song.record)) return song.record;
+    let fallback=song.record || [];
+    if (!idPattern.test(song.id)) return [];
+    try {
+      const record=normalizeSong(await request(`${base}/api/songs/${encodeURIComponent(song.id)}`,signal));
+      if (ordered(record)) return record;
+      if (record.length) fallback=record;
+    } catch { signal.throwIfAborted(); }
+    try {
+      const matches=await findDatasetCharts(`${song.title} ${song.artist}`.trim(),{base,signal});
+      return matches.find(match=>searchKey(match.title)===searchKey(song.title) && searchKey(match.artist)===searchKey(song.artist))?.record ?? fallback;
+    } catch { signal.throwIfAborted(); return fallback; }
+  }
+  return {find,chart,searchKey,normalizeSong,publishedHebrew};
+})();
+
+</script><script>
+const notes = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const windowSize = 4096;
+const sampleRate = 11025;
+const hop = windowSize / 4;
+const qualities = [['',[0,4,7]],['m',[0,3,7]],['7',[0,4,7,10]],['m7',[0,3,7,10]],['sus4',[0,5,7]],['dim',[0,3,6]]];
+const candidates = notes.flatMap((note,root)=>qualities.map(([quality,intervals])=>({name:note+quality,root,pitches:intervals.map(i=>(root+i)%12)})));
+const hann = Float64Array.from({length:windowSize},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(windowSize-1)));
+const delay = () => new Promise(resolve=>setTimeout(resolve,0));
+
+function spectrum(data, offset, real, imaginary) {
+  for (let i=0,j=0;i<windowSize;i++) {
+    real[j]=(data[offset+i] ?? 0)*hann[i];
+    imaginary[j]=0;
+    let bit=windowSize>>1;
+    while (bit && (j&bit)) {j^=bit;bit>>=1;}
+    j^=bit;
+  }
+  for (let length=2;length<=windowSize;length*=2) {
+    const half=length/2, angle=-2*Math.PI/length;
+    const baseR=Math.cos(angle), baseI=Math.sin(angle);
+    for (let start=0;start<windowSize;start+=length) {
+      let cosine=1, sine=0;
+      for (let index=start;index<start+half;index++) {
+        const high=index+half;
+        const r=real[high]*cosine-imaginary[high]*sine;
+        const im=real[high]*sine+imaginary[high]*cosine;
+        real[high]=real[index]-r;
+        imaginary[high]=imaginary[index]-im;
+        real[index]+=r;
+        imaginary[index]+=im;
+        [cosine,sine]=[cosine*baseR-sine*baseI,sine*baseR+cosine*baseI];
+      }
+    }
+  }
+}
+function emissions(data, offset, real, imaginary, magnitudes) {
+  spectrum(data,offset,real,imaginary);
+  for (let i=18;i<magnitudes.length;i++) magnitudes[i]=Math.hypot(real[i],imaginary[i]);
+  const peaks = new Float64Array(12);
+  const bass = new Float64Array(12);
+  for (let i=20;i<magnitudes.length-1;i++) {
+    const [left,center,right]=[magnitudes[i-1],magnitudes[i],magnitudes[i+1]];
+    if (center<.1 || center<=left || center<=right) continue;
+    const correction=.5*(left-right)/(left-2*center+right);
+    const hz=(i+correction)*sampleRate/windowSize;
+    const midi=69+12*Math.log2(hz/440);
+    const nearest=Math.round(midi);
+    const pitch=(nearest%12+12)%12;
+    const weight=center*(1-.65*Math.abs(midi-nearest));
+    if (hz>86) peaks[pitch]+=weight/(1+hz/650);
+    if (hz<330) bass[pitch]+=weight/(1+(hz/150)**2);
+  }
+  const energy=peaks.reduce((sum,n)=>sum+n,0);
+  const bassEnergy=bass.reduce((sum,n)=>sum+n,0) || 1;
+  if (energy<4) return null;
+  return candidates.map(candidate=>{
+    const tones=candidate.pitches.map(pitch=>peaks[pitch]/energy);
+    const [root,third,fifth,seventh=0]=tones;
+    return tones.reduce((sum,n)=>sum+n,0)*1.6 + .75*Math.min(root,third,fifth) + .40*bass[candidate.root]/bassEnergy + third*.13 - (tones.length>3 ? .17+.35*Math.max(0,.1-seventh) : 0);
+  });
+}
+function smooth(analyses) {
+  const states=candidates.length;
+  const scores=new Float64Array(states);
+  const back=[];
+  for (const likelihood of analyses) {
+    let best=0;
+    for (let i=1;i<states;i++) if (scores[i]>scores[best]) best=i;
+    const change=scores[best]-.60;
+    const choices = new Uint8Array(states);
+    for (let i=0;i<states;i++) {
+      const stay = scores[i]>=change;
+      choices[i]=stay ? i : best;
+      scores[i]=(stay?scores[i]:change)+(likelihood?.[i] ?? 0);
+    }
+    back.push(choices);
+  }
+  let last=0;
+  for (let i=1;i<states;i++) if (scores[i]>scores[last]) last=i;
+  const output=[];
+  for (let i=analyses.length-1;i>=0;i--) {
+    output[i]=analyses[i] ? candidates[last].name : 'N';
+    last=back[i][last];
+  }
+  return output;
+}
+async function recognize(file,signal) {
+  if (file.size>80_000_000) throw new Error('Choose an audio file under 80 MB.');
+  const context = new OfflineAudioContext(1,1,sampleRate);
+  let audio;
+  try { audio=await context.decodeAudioData(await file.arrayBuffer()); }
+  catch { throw new Error('This browser cannot decode that file. Try an MP3 or WAV.'); }
+  signal.throwIfAborted();
+  const data=audio.getChannelData(0).slice(0,Math.min(audio.length,12*60*sampleRate));
+  for (let channel=1;channel<audio.numberOfChannels;channel++) {
+    const other=audio.getChannelData(channel);
+    for (let i=0;i<data.length;i++) data[i]+=other[i];
+  }
+  const real=new Float64Array(windowSize), imaginary=new Float64Array(windowSize), magnitudes=new Float64Array(680);
+  const analyses=[];
+  for (let offset=0;offset+windowSize/2<data.length;offset+=hop) {
+    signal.throwIfAborted();
+    analyses.push(emissions(data,offset,real,imaginary,magnitudes));
+    if (analyses.length%20===0) await delay();
+  }
+  return smooth(analyses).flatMap((chord,i,all)=>chord!=='N' && (i===0 || all[i-1]!==chord) ? [{chord,start:i===0?0:(i*hop+windowSize/2-hop/2)/sampleRate}] : []);
+}
+
+async function trackTab(stream,{signal,onStart,onStop}) {
+  const context=new AudioContext();
+  await context.resume();
+  if (signal.aborted) { await context.close(); signal.throwIfAborted(); }
+  const analyser=context.createAnalyser();
+  const ratio=context.sampleRate/sampleRate;
+  analyser.fftSize=2**Math.ceil(Math.log2(windowSize*ratio+1));
+  context.createMediaStreamSource(stream).connect(analyser);
+  const history=new Float32Array(analyser.fftSize),source=new Float32Array(windowSize);
+  const real=new Float64Array(windowSize),imaginary=new Float64Array(windowSize),magnitudes=new Float64Array(680);
+  const chords=[];
+  let guess,count=0,guessStart=0,firstAudio,stopped=false;
+  const timer=setInterval(()=>{
+    analyser.getFloatTimeDomainData(history);
+    const offset=history.length-Math.ceil(windowSize*ratio);
+    for (let i=0;i<source.length;i++) {
+      const start=offset+Math.floor(i*ratio),end=offset+Math.floor((i+1)*ratio);
+      let sum=0;
+      for (let j=start;j<end;j++) sum+=history[j];
+      source[i]=sum/Math.max(1,end-start);
+    }
+    const likelihood=emissions(source,0,real,imaginary,magnitudes);
+    if (!likelihood) {guess=undefined;count=0;return;}
+    firstAudio ??= context.currentTime;
+    let best=0;
+    for (let i=1;i<likelihood.length;i++) if (likelihood[i]>likelihood[best]) best=i;
+    const reading=candidates[best].name;
+    if (reading!==guess) {guess=reading;count=0;guessStart=context.currentTime-firstAudio;}
+    count++;
+    if (count===2 && chords.at(-1)?.chord!==guess) chords.push({chord:guess,start:guessStart});
+  },210);
+  function stop() {
+    if (stopped) return;
+    stopped=true;
+    signal.removeEventListener('abort',stop);
+    clearInterval(timer);
+    stream.getTracks().forEach(track=>track.stop());
+    context.close();
+    onStop(chords);
+  }
+  signal.addEventListener('abort',stop,{once:true});
+  stream.getTracks().forEach(track=>track.addEventListener('ended',stop,{once:true}));
+  onStart();
+  return {stop};
+}
+
+window.chordRipperAudio = {recognize,trackTab};
+</script><script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const item = (tag, className, text) => Object.assign(document.createElement(tag), {className, textContent:text});
+const sheet = el('sheet');
+const { chartFromText, alignSongLyrics, parseLrc, practiceSheet } = window.songSheets;
+const {find:findCatalogChords,chart:loadCatalogChords,searchKey:simpleText,publishedHebrew}=globalThis.chordCatalog;
+const hebrew = {
+  'Search by song title and artist to find guitar chords.':'חפשו אקורדים לגיטרה לפי שם השיר והאמן.',
+  'Finding guitar chords…':'מחפשים אקורדים לגיטרה…','Loading chord chart…':'טוענים דף אקורדים…','Show chords':'הצגת אקורדים',
+  'No chord chart found for this song.':'לא נמצא דף אקורדים לשיר הזה.','Analyzing the recording for chords…':'מזהים אקורדים בהקלטה…',
+  'Chord chart unavailable':'אין דף אקורדים זמין','Published chord progression':'מהלך אקורדים מהמאגר','Chords used':'האקורדים בשיר','Progression':'מהלך אקורדים','Verse':'בית','Chords':'אקורדים','Track metadata':'נתוני השירים',
+  'Find a song. Play it.':'מוצאים שיר ומנגנים', 'Search for a song to get a guitar chart with chords above the lyrics.':'חפשו שיר כדי להציג את האקורדים מעל המילים.',
+  'Song title and artist':'שם השיר והאמן', 'Song, artist or YouTube link':'שיר, אמן או קישור ליוטיוב', 'Find song':'חיפוש שיר', 'Try a song':'שירים לדוגמה',
+  'Analyze audio file':'זיהוי אקורדים מקובץ', 'Search results':'תוצאות החיפוש', 'Watch on YouTube':'צפייה ביוטיוב', 'Open on YouTube':'פתיחה ביוטיוב', 'Search on YouTube':'חיפוש ביוטיוב',
+  'Lyrics & chords':'מילים ואקורדים','Lyrics':'מילים','Chord chart':'אקורדים','Simplify chords':'פישוט אקורדים',
+  'Auto-scroll':'גלילה אוטומטית','Auto-scroll speed':'מהירות הגלילה','Slow':'לאט','Fast':'מהר','Start scrolling':'התחלת גלילה','Pause scrolling':'עצירת גלילה','Back to top':'חזרה להתחלה',
+  'Guitar shapes':'צורות אקורדים','Strings shown from low E to high E.':'המיתרים מוצגים מ־E הנמוך עד E הגבוה.','Show guitar shapes':'הצגת צורות אקורדים','Hide guitar shapes':'הסתרת צורות אקורדים',
+  'Paste a chart':'הדבקת אקורדים ומילים','Song title':'שם השיר','Lyrics and chords':'מילים ואקורדים','Put each chord in brackets right before the word it goes over.':'כתבו כל אקורד בסוגריים מרובעים לפני המילה שמעליה הוא מופיע.',
+  'Cancel':'ביטול','Open chart':'פתיחת הדף','Listen to YouTube tab':'זיהוי אקורדים מלשונית יוטיוב','Finish detecting chords':'סיום הזיהוי','Open song':'פתיחת השיר',
+  'To find chords by title, run the Windows edition. In this HTML file, you can search lyrics and detect chords from audio.':'לחיפוש אקורדים לפי שם השיר, הפעילו את גרסת Windows. בקובץ זה אפשר לחפש מילים ולזהות אקורדים משמע.',
+  'Looking up the song.':'מחפשים את השיר…','Looking up lyrics.':'מחפשים מילים…','Choose the version you want to play.':'בחרו את הגרסה שתרצו לנגן.','Choose the matching song.':'בחרו את השיר המתאים.',
+  'Preparing lyrics and chords. This can take a couple of minutes.':'מכינים מילים ואקורדים. זה עשוי לקחת כמה דקות.', 'Automatic transcription':'תמלול אוטומטי', 'Estimated chord placement':'מיקום אקורדים משוער',
+  'Lyrics loaded. To add chords for this song, share the YouTube tab audio or open a published chord sheet.':'המילים נמצאו. להוספת אקורדים אפשר לשתף שמע מלשונית יוטיוב או לפתוח דף אקורדים קיים.',
+  'No lyrics could be loaded. Search for a published chart or share the recording to detect chords.':'לא נמצאו מילים. אפשר לחפש דף אקורדים קיים או לזהות אקורדים מההקלטה.',
+  'Chords are ready. The recording did not yield timed lyrics.':'האקורדים מוכנים. לא נמצאו מילים מתוזמנות להקלטה.',
+  'Lyrics are ready. The recording did not yield clear chords.':'המילים מוכנות. לא זוהו אקורדים ברורים בהקלטה.',
+  'Listening for chord changes in your audio file.':'מזהים חילופי אקורדים בקובץ…', 'Find a published chord sheet':'חיפוש דף אקורדים קיים',
+  'Lyrics from LRCLIB':'מילים מ־LRCLIB', 'No capo':'ללא קאפו', 'Pasted chart':'דף שהודבק', 'Practice arrangement':'עיבוד לתרגול', 'Estimated from audio':'אקורדים משוערים לפי שמע', 'Detected chords · click to seek':'אקורדים שזוהו · לחיצה למיקום בהקלטה',
+  'Audio file':'קובץ שמע','Outro':'סיום','Intro':'פתיחה','Verse 1':'בית ראשון','Verse 2':'בית שני','Pre-chorus':'לפני הפזמון','Chorus':'פזמון','Final chorus':'פזמון אחרון','Refrain':'פזמון חוזר','Bridge':'מעבר',
+  'Basic major and minor chords. Seventh, suspended, and slash chords are simplified.':'צורות מז׳ור ומינור בסיסיות. אקורדים מורחבים ואקורדים עם בס שונה מפושטים.',
+  'Switch to basic major and minor shapes. A capo may make them easier.':'אפשר לעבור לצורות מז׳ור ומינור בסיסיות. קאפו יכול להקל על הנגינה.',
+  'Chord chart ready. Loading the lyrics…':'האקורדים מוכנים. טוענים את המילים…','Chord chart ready. Timed lyrics are unavailable right now.':'האקורדים מוכנים. מילים מתוזמנות אינן זמינות כרגע.',
+  'Studio guitar arrangement':'עיבוד לגיטרה לפי גרסת האולפן','Studio arrangement · estimated lyric alignment':'גרסת אולפן · תיאום משוער עם המילים',
+  'Tab audio is unavailable here. Open the downloaded HTML in desktop Chrome or use an audio file.':'שיתוף שמע מלשונית אינו זמין כאן. פתחו את הקובץ ב־Chrome במחשב או בחרו קובץ שמע.',
+  'Open the video, then share its tab audio to detect chords. Search by title if you also want to look up the lyrics.':'פתחו את הסרטון ושתפו את שמע הלשונית לזיהוי אקורדים. כדי לחפש גם מילים, חפשו לפי שם השיר.',
+  'Listening for chords. Play the recording from the beginning, then choose Finish detecting chords.':'מזהים אקורדים. נגנו את ההקלטה מההתחלה ובסיום לחצו על סיום הזיהוי.',
+  'This recording could not be analyzed.':'לא ניתן היה לנתח את ההקלטה הזאת.',
+};
+function initialLanguage() {
+  try { const saved=localStorage.getItem('chordripper-language'); if (saved==='he' || saved==='en') return saved; } catch {}
+  return /^he\b/i.test(globalThis.navigator?.language || '')?'he':'en';
+}
+Object.assign(hebrew,{
+  'Open chord sheet on Unichord':'פתיחת דף אקורדים ביוניקורד',
+  'Search Hebrew chord sites':'חיפוש באתרי אקורדים בעברית',
+  'Check against the same audio file':'בדיקה מול קובץ של אותה הקלטה',
+  'Comparing chord changes with the audio file.':'משווה את חילופי האקורדים לקובץ השמע.',
+  'Chord set · change positions unavailable':'רשימת אקורדים · מיקום החילופים אינו ידוע',
+  'Checking chord changes against the recording.':'בודק את חילופי האקורדים מול ההקלטה.',
+  'Chord changes and lyrics timed from the same recording':'האקורדים והמילים תוזמנו לפי אותה הקלטה',
+  'Suggested practice progression · chord order and placement are estimates':'הצעת נגינה לתרגול · סדר האקורדים ומיקומם משוערים',
+  'Section chords with lyrics · approximate stanza placement':'אקורדים ומילים לפי בתים · שיוך הבתים משוער',
+  'Lyrics with chord reference · full chart below':'מילים ואקורדים לעיון · התרשים המלא בהמשך',
+  'Lyrics unavailable for this version.':'מילות השיר אינן זמינות לגרסה הזאת.',
+  'Finding words for this recording.':'מחפש מילים להקלטה הזאת.',
+  'Song lyrics':'מילות השיר',
+  'Estimated chord placement':'מיקום משוער של האקורדים'
+});
+let language=initialLanguage();
+const t=text=>language==='he'?(hebrew[text]||hebrew[text.replace(/…$/,'.')]||text):text;
+const rtlText=text=>/\p{Script=Hebrew}|\p{Script=Arabic}/u.test(text.match(/\p{L}/u)?.[0] || '');
+function applyLanguage() {
+  if (document.documentElement) {document.documentElement.lang=language;document.documentElement.dir=language==='he'?'rtl':'ltr';}
+  document.querySelectorAll?.('[data-label]').forEach(element=>{element.textContent=t(element.dataset.label);});
+  for (const [id,label] of [['query','Song, artist or YouTube link'],['speed','Auto-scroll speed'],['results','Search results']]) el(id).setAttribute('aria-label',t(label));
+  el('query').placeholder=t('Song title and artist');
+  el('language').textContent=language==='he'?'English':'עברית';
+  el('language').lang=language==='he'?'en':'he';
+  el('scroll').textContent=t(frame?'Pause scrolling':'Start scrolling');
+  el('mobileShapes').textContent=t(el('shapeBox').classList.contains?.('shown')?'Hide guitar shapes':'Show guitar shapes');
+  el('listenTab').textContent=t(tabSession?'Finish detecting chords':'Listen to YouTube tab');
+  if (current) renderChart();
+  if (statusMessage) status(statusMessage,statusBusy,statusAction);
+}
+const natural = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const sharpNames = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const flatNames = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const open = {
+  C:'x32010', C7:'x32310', Cmaj7:'x32000', Cadd9:'x32033', D:'xx0232', Dm:'xx0231', D7:'xx0212', Dm7:'xx0211', Dsus2:'xx0230', Dsus4:'xx0233',
+  E:'022100', Em:'022000', E7:'020100', Em7:'020000', Esus4:'022200', Emaj7:'021100', G:'320003', G7:'320001', Gmaj7:'320002',
+  A:'x02220', Am:'x02210', A7:'x02020', Am7:'x02010', Asus2:'x02200', Asus4:'x02230', Amaj7:'x02120', B7:'x21202'
+};
+const other = {'F':'xx3211','C/G':'332010','D/F#':'200232','F/A':'x03211','G/B':'x20003','Am/G':'302210','C/E':'032010','E/G#':'422100'};
+const samples = [
+  {title:'Amazing Grace',artist:'John Newton · Traditional tune',sample:true,key:'G',meter:'3/4',aliases:['amazing grace','amazing grace john newton','john newton amazing grace'], text:`[G]Amazing [G7]grace, how [C]sweet the [G]sound
+That saved a wretch like [D7]me.
+[G]I once was [G7]lost, but [C]now am [G]found,
+Was [Em7]blind, but [D7]now I [G]see.
+
+[G]’Twas grace that [G7]taught my [C]heart to [G]fear,
+And grace my fears re[D7]lieved.
+[G]How precious [G7]did that [C]grace ap[G]pear
+The [Em7]hour I [D7]first be[G]lieved.
+
+[G]Through many [G7]dangers, [C]toils and [G]snares,
+I have already [D7]come.
+[G]’Tis grace hath [G7]brought me [C]safe thus [G]far,
+And [Em7]grace will [D7]lead me [G]home.
+
+[G]The Lord has [G7]promised [C]good to [G]me,
+His word my hope se[D7]cures.
+[G]He will my [G7]shield and [C]portion [G]be,
+As [Em7]long as [D7]life en[G]dures.`},
+  {title:'Auld Lang Syne',artist:'Robert Burns · Traditional tune',sample:true,key:'G',meter:'4/4',aliases:['auld lang syne','auld lang syne robert burns'],text:`Should [G]auld acquaintance [D]be forgot,
+And [G]never brought to [C]mind?
+Should [G]auld acquaintance [D]be forgot,
+And [Em7]auld [D7]lang [G]syne?
+
+For [G]auld lang [D]syne, my dear,
+For [G]auld lang [C]syne,
+We’ll [G]tak a cup o’ [D]kindness yet,
+For [Em7]auld [D7]lang [G]syne.
+
+And [G]surely ye’ll be [D]your pint-stowp,
+And [G]surely I’ll be [C]mine;
+And [G]we’ll tak a cup o’ [D]kindness yet,
+For [Em7]auld [D7]lang [G]syne.
+
+For [G]auld lang [D]syne, my dear,
+For [G]auld lang [C]syne,
+We’ll [G]tak a cup o’ [D]kindness yet,
+For [Em7]auld [D7]lang [G]syne.`},
+].map(song=>({...song,sections:chartFromText(song.text)}));
+
+const allOfMe = (() => {
+  const verse = ['Fm','Db','Ab','Eb'];
+  const preChorus = ['Bbm','Bbm','Fm','Eb'];
+  const chorus = ['Ab','Ab','Fm','Fm','Db','Db','Ebsus4','Eb'];
+  const repeat = (chords,count) => Array.from({length:count},()=>chords).flat();
+  const form = [
+    ['Intro',verse],['Verse 1',repeat(verse,4)],['Pre-chorus',repeat(preChorus,2)],
+    ['Chorus',repeat(chorus,2)],['Refrain',repeat(verse,2)],['Verse 2',repeat(verse,4)],
+    ['Pre-chorus',repeat(preChorus,2)],['Chorus',repeat(chorus,2)],['Refrain',repeat(verse,2)],
+    ['Bridge',repeat(preChorus,2)],['Final chorus',repeat(chorus,2)],['Outro',[...repeat(verse,4),'Ab']],
+  ];
+  const bpm=63;
+  const changes=[];
+  let beat=0;
+  for (const [,chords] of form) {
+    for (const chord of chords) {
+      if (changes.at(-1)?.chord!==chord) changes.push({chord,start:beat*60/bpm});
+      beat+=2;
+    }
+  }
+  return {
+    title:'All of Me',artist:'John Legend',id:'450p7goxZqg',key:'Ab',meter:'4/4',bpm,duration:269,preferredCapo:1,events:changes,
+    aliases:['all of me','all of me john legend','john legend all of me'],
+    sections:form.map(([label,bars])=>({label,bars})),changes,
+  };
+})();
+
+function note(value) {
+  return ((natural[value[0]] + ({'#':1,'b':-1}[value[1]] ?? 0)) + 12) % 12;
+}
+function displayNote(pitch, preferFlat = false) { return (preferFlat ? flatNames : sharpNames)[(pitch + 12) % 12]; }
+function parseChord(value) {
+  const name = String(value).trim().replaceAll('♯','#').replaceAll('♭','b');
+  const match = /^([A-G][#b]?):?([^/]*)(?:\/([A-G][#b]?|b?[1-9]\d*))?$/.exec(name);
+  if (!match) return null;
+  const [,root,raw,bass] = match;
+  const quality = raw.trim().replace(/^major$/,'').replace(/^maj$/,'').replace(/^minor/,'m').replace(/^min/,'m').replace(/^M(?=\d)/,'maj').replace(/^[−-]/,'m');
+  const interval = {'1':0,b2:1,'2':2,b3:3,'3':4,'4':5,b5:6,'5':7,b6:8,'6':9,b7:10,'7':11,'9':2};
+  const bassPitch = bass && (/^[A-G]/.test(bass) ? note(bass) : interval[bass] === undefined ? null : (note(root) + interval[bass]) % 12);
+  return {root,n:note(root),quality,bass,bassPitch};
+}
+function chordName(chord, capo, quality = chord.quality, keepBass = true) {
+  const root = capo ? displayNote(chord.n-capo,true) : chord.root;
+  const bass = keepBass && chord.bass;
+  return root + quality + (bass ? '/' + (chord.bassPitch == null ? bass : capo || /^\d|^b\d/.test(bass) ? displayNote(chord.bassPitch-capo,true) : bass) : '');
+}
+function basicQuality(quality) {
+  return /^(?:m(?!aj)|dim|ø|°)/.test(quality) ? 'm' : '';
+}
+function chordOptions(chord, capo) {
+  const name = chordName(chord,capo,basicQuality(chord.quality),false);
+  return {name,score:open[name] ? 0 : other[name] ? 1.2 : fretsFor(name) ? 3 : 4};
+}
+function chooseShapes(names) {
+  const unique = [...new Set(names)];
+  const weights = new Map(unique.map(name=>[name,0]));
+  names.forEach(name=>weights.set(name,weights.get(name)+1));
+  const chords = unique.map(name=>[name,parseChord(name)]).filter(([,chord])=>chord);
+  let best = {capo:0,score:Infinity,map:new Map()};
+  for (let capo=0; capo<=7; capo++) {
+    const choices = chords.map(([name,chord])=>[name,chordOptions(chord,capo)]);
+    const score = capo*.105 + (capo ? .18 : 0) + choices.reduce((sum,[name,entry])=>sum+entry.score*(.45+.55*weights.get(name)/Math.max(1,names.length)*unique.length),0);
+    if (score<best.score) best={capo,score,map:new Map(choices.map(([name,entry])=>[name,entry.name]))};
+  }
+  return best;
+}
+function fretsFor(name) {
+  if (open[name] || other[name]) return [...(open[name] || other[name])].map(value=>value==='x' ? -1 : Number(value));
+  const chord = parseChord(name);
+  if (!chord || chord.bass) return null;
+  const quality = chord.quality;
+  const lowE = (chord.n-4+12)%12;
+  const lowA = (chord.n-9+12)%12;
+  const eForms = {'':[0,2,2,1,0,0],m:[0,2,2,0,0,0],'7':[0,2,0,1,0,0],m7:[0,2,0,0,0,0],sus4:[0,2,2,2,0,0],'5':[0,2,2,-1,-1,-1]};
+  const aForms = {'':[-1,0,2,2,2,0],m:[-1,0,2,2,1,0],'7':[-1,0,2,0,2,0],m7:[-1,0,2,0,1,0],maj7:[-1,0,2,1,2,0],sus2:[-1,0,2,2,0,0],sus4:[-1,0,2,2,3,0],'5':[-1,0,2,2,-1,-1]};
+  const useA = aForms[quality] && (!eForms[quality] || lowA<lowE);
+  const shape = useA ? aForms[quality] : eForms[quality];
+  const fret = useA ? lowA : lowE;
+  return shape ? shape.map(offset=>offset<0 ? -1 : fret+offset) : null;
+}
+function guitarDiagram(frets) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const picture = document.createElementNS(ns,'svg');
+  picture.setAttribute('viewBox','0 0 66 57');
+  picture.setAttribute('role','img');
+  picture.setAttribute('aria-label','Frets, from low E: '+frets.map(fret=>fret<0?'muted':fret).join(', '));
+  function draw(tag, attributes, value) {
+    const node = document.createElementNS(ns,tag);
+    Object.entries(attributes).forEach(([key,attribute])=>node.setAttribute(key,attribute));
+    if (value) node.textContent=value;
+    picture.append(node);
+  }
+  const top = Math.max(...frets)>4 ? Math.min(...frets.filter(n=>n>0)) : 1;
+  for (let i=0;i<=4;i++) draw('line',{x1:15,x2:55,y1:12+i*10,y2:12+i*10,stroke:'#a1a999','stroke-width':i===0 && top===1 ? 2.3 : 1});
+  frets.forEach((fret,i)=>{
+    const x=15+i*8;
+    draw('line',{x1:x,x2:x,y1:12,y2:52,stroke:'#929c8b'});
+    if (fret>0) draw('circle',{cx:x,cy:17+(fret-top)*10,r:3.25,fill:'#334d37'});
+    if (fret<=0) draw('text',{x,y:9,'text-anchor':'middle','font-size':8,fill:'#334d37'},fret<0?'×':'○');
+  });
+  if (top>1) draw('text',{x:1,y:21,'font-size':8,fill:'#334d37'},String(top));
+  return picture;
+}
+
+let current;
+let simplified = false;
+let frame = 0;
+let fractionalScroll = 0;
+let previousFrame = 0;
+let job;
+let selectedTime;
+let lastQuery='';
+let selectedCatalog;
+let onlineLink;
+let tabSession;
+let statusMessage='',statusBusy=false,statusAction;
+
+function chordKey(value) {
+  const chord=parseChord(value);
+  if (!chord) return null;
+  return [chord.n,chord.quality,chord.bassPitch ?? chord.n].join('|');
+}
+function crossCheck(sections,events,reference,transcript) {
+  const sequence=values=>values.map(chordKey).filter((key,i,all)=>key && key!==all[i-1]);
+  const checks={};
+  const ordered=sections.length && sections.every(s=>s.label!=='Chords used');
+  if (ordered) {
+    const a=sequence(sections.flatMap(s=>s.bars || []).map(bar=>bar.chord || bar));
+    const b=sequence(events.map(e=>e.chord));
+    if (a.length && b.length && a.length*b.length<=4000000) {
+      // Longest common subsequence counts changes in order and penalizes omissions on either side.
+      const scores=new Uint32Array(b.length+1);
+      for (const key of a) {
+        let diagonal=0;
+        for (let j=1;j<=b.length;j++) {
+          const above=scores[j];
+          scores[j]=key===b[j-1]?diagonal+1:Math.max(above,scores[j-1]);
+          diagonal=above;
+        }
+      }
+      checks.order=[scores[b.length],Math.max(a.length,b.length)];
+    }
+  }
+  function timesByLine(lines) {
+    const groups=new Map();
+    for (const line of lines) {
+      const key=simpleText(line.text);
+      if (!key) continue;
+      if (!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push(line.start);
+    }
+    return groups;
+  }
+  const detected=timesByLine(transcript);
+  let matched=0,eligible=0;
+  for (const [key,times] of timesByLine(reference || [])) {
+    const other=detected.get(key);
+    if (times.length!==other?.length) continue;
+    eligible+=times.length;
+    matched+=times.filter((time,i)=>Math.abs(time-other[i])<=.75).length;
+  }
+  if (eligible) checks.lines=[matched,eligible,transcript.length];
+  if (reference?.some(line=>line.words?.length) && transcript.some(line=>line.words?.length)) {
+    function wordAt(lines,time) {
+      const line=lines.findLast(row=>row.start<=time);
+      if (!line || time>=line.end || !line.words?.length) return null;
+      let index=line.words.findLastIndex(word=>word.start<=time);
+      const next=line.words[index+1];
+      if (next && next.start-time<=.18 && (index<0 || next.start-time<time-line.words[index].start)) index++;
+      return index<0?null:[simpleText(line.text),index,simpleText(line.words[index].text)];
+    }
+    let comparable=0,same=0;
+    for (const event of events) {
+      const a=wordAt(reference,event.start),b=wordAt(transcript,event.start);
+      if (!a || !b || a[0]!==b[0]) continue;
+      comparable++;
+      if (a[1]===b[1] && a[2]===b[2]) same++;
+    }
+    if (comparable) checks.words=[same,comparable,events.length];
+  }
+  return checks;
+}
+function compareRecording(expected,observed) {
+  let cursor=0,matched=0;
+  for (const event of expected) {
+    while (cursor<observed.length && observed[cursor].start<event.start-.4) cursor++;
+    for (let j=cursor;j<observed.length && observed[j].start<=event.start+.4;j++) {
+      if (chordKey(event.chord)!==chordKey(observed[j].chord)) continue;
+      matched++;
+      cursor=j+1;
+      break;
+    }
+  }
+  return [matched,expected.length,observed.length];
+}
+function checkSummary(checks) {
+  const he=language==='he';
+  const messages=[];
+  if (checks.catalog) {
+    const o=checks.order,l=checks.lines;
+    messages.push(o?(he?'התאמה בסדר האקורדים':'Chord changes in matching order')+' '+o.join('/'):(he?'סדר האקורדים לא אומת':'Chord order unconfirmed'));
+    messages.push(l?(he?'שורות תואמות בטווח 0.75 שניות':'Matching lyric lines within 0.75 s')+' '+l[0]+'/'+l[1]+(he?' (מתוך ':' (of ')+l[2]+(he?' שורות)':' lines)'):(he?'תזמון המילים לא אומת':'Lyric timing unconfirmed'));
+  }
+  if (checks.audio) {
+    const [hits,chart,file]=checks.audio;
+    messages.push(he?`בדיקת שמע: ${hits} התאמות בטווח 0.4 שניות, מתוך ${chart} חילופים בתרשים ו־${file} בקובץ`:`Audio check: ${hits} matched within 0.4 s across ${chart} chart changes and ${file} detected changes`);
+  }
+  if (checks.words) {
+    const [same,compared,total]=checks.words;
+    messages.push(he?`חילופים על אותה מילה: ${same}/${compared} (מתוך ${total} חילופים)`:`Changes on the same word: ${same}/${compared} compared (${total} total)`);
+  }
+  return messages.join(' · ');
+}
+function renderChart(reset = false) {
+  const checks=current.checks || {};
+  el('verification').hidden=!current.events?.length && !Object.keys(checks).length;
+  el('verifyAudio').hidden=!current.events?.length;
+  el('checks').textContent=checkSummary(checks);
+  const original = current.sections.flatMap(section=>section.lines ? section.lines.flatMap(line=>line.map(part=>part.chord)) : section.bars.map(bar=>typeof bar==='string' ? bar : bar.chord)).filter(name=>name && parseChord(name));
+  const standardCapo=current.preferredCapo || 0;
+  const chosen = simplified ? chooseShapes(original) : {capo:standardCapo,map:new Map()};
+  const getShape = name => {
+    const chord=parseChord(name);
+    return chosen.map.get(name) ?? (chord ? chordName(chord,chosen.capo) : name);
+  };
+  const startScroll = reset ? 0 : sheet.scrollTop;
+  el('songTitle').textContent = current.title;
+  el('source').textContent = current.artist || (current.local ? t('Audio file') : 'YouTube');
+  const hasLyrics=current.sections.some(section=>section.lines);
+  el('sheetLabel').textContent = t(hasLyrics ? (original.length ? 'Lyrics & chords' : 'Lyrics') : 'Chord chart');
+  el('chartNote').textContent = t(current.sample ? 'Practice arrangement' : current.pasted ? 'Pasted chart' : current.chartNote || (current.local ? 'Estimated from audio' : 'Detected chords · click to seek'));
+  el('catalogCredit').hidden=!current.catalog;
+  const metadata = el('metadata');
+  metadata.replaceChildren(...[
+    current.key && ['',(language==='he'?'סולם ':'Key of ')+current.key], current.bpm && ['',`${Math.round(current.bpm)} BPM`], current.meter && ['',current.meter],
+    ['capo',chosen.capo ? (language==='he'?`קאפו בסריג ${chosen.capo}`:`Capo ${chosen.capo} · same sounding key`) : t('No capo')],
+  ].filter(Boolean).map(([css,text])=>item('span',css,text)));
+  el('shapeHint').textContent = chosen.capo ? (language==='he'?`הניחו קאפו בסריג ${chosen.capo} ונגנו לפי הצורות המוצגות.`:`Capo on fret ${chosen.capo}. Play the shapes shown.`) : t(simplified ? 'Basic major and minor chords. Seventh, suspended, and slash chords are simplified.' : 'Switch to basic major and minor shapes. A capo may make them easier.');
+  el('simplify').setAttribute('aria-checked',String(simplified));
+  sheet.replaceChildren(...current.sections.map(section=>{
+    const container = item('section',section.lines?'section lyric-section':'section','');
+    if (section.lines) {
+      if (section.label) container.append(item('h4','',t(section.label)));
+      for (const line of section.lines) {
+        const row=item('p','lyric','');
+        row.dir=rtlText(line.map(part=>part.text || '').join(''))?'rtl':'ltr';
+        for (const part of line) {
+          const run=item('span','word-run','');
+          const chord=item('b','',part.chord?getShape(part.chord):'');
+          chord.dir='ltr';
+          const word=item('span','',part.text);
+          word.dir='auto';
+          run.append(chord,word);
+          row.append(run);
+        }
+        container.append(row);
+      }
+      return container;
+    }
+    const grid = item('div','measures','');
+    container.append(item('h4','',t(section.label)),grid);
+    section.bars.forEach(bar=>{
+      const timed = typeof bar!=='string';
+      const name = timed ? bar.chord : bar;
+      const seekable = timed && current.id;
+      const tile = item(seekable?'button':'div','measure'+(timed?' timed':''),'');
+      const chord=item('b','',getShape(name));
+      chord.dir='ltr';
+      tile.append(chord);
+      if (timed) tile.append(item('small','',timeLabel(bar.start)));
+      if (seekable) {
+        tile.type='button';
+        tile.setAttribute('aria-label',`${getShape(name)} at ${timeLabel(bar.start)}. Play from here.`);
+        tile.classList.toggle('active',selectedTime===bar.start);
+        tile.addEventListener('click',()=>seek(bar.start,tile));
+      }
+      grid.append(tile);
+    });
+    return container;
+  }));
+  const names = [...new Set(original.map(getShape))];
+  el('shapes').replaceChildren(...names.map(name=>{
+    const card = item('div','shape',name);
+    card.dir='ltr';
+    const frets = fretsFor(name);
+    card.append(frets ? guitarDiagram(frets) : item('p','no-diagram','Shape unavailable'));
+    return card;
+  }));
+  sheet.scrollTop=startScroll;
+  updateProgress();
+  el('scroll').disabled = scrollLimit()<=0;
+}
+function timeLabel(seconds) {
+  const secs = Math.max(0,Math.floor(seconds));
+  return Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+}
+function seek(time, tile) {
+  selectedTime = time;
+  sheet.querySelector('.active')?.classList.remove('active');
+  tile.classList.add('active');
+  const player = document.createElement('iframe');
+  player.title='YouTube player for '+current.title;
+  player.src=`https://www.youtube-nocookie.com/embed/${current.id}?autoplay=1&start=${Math.floor(time)}`;
+  player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+  player.referrerPolicy='strict-origin-when-cross-origin';
+  player.allowFullscreen=true;
+  const host = el('video');
+  host.replaceChildren(player);
+  host.hidden=false;
+  el('youtube').href=`https://www.youtube.com/watch?v=${current.id}&t=${Math.floor(time)}s`;
+}
+function selectSong(song) {
+  stopScroll();
+  current=song;
+  selectedTime=undefined;
+  el('video').replaceChildren();
+  el('video').hidden=true;
+  el('youtube').hidden=!song.id;
+  if (song.id) el('youtube').href=`https://www.youtube.com/watch?v=${song.id}`;
+  el('samples').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(song.sample && song.title===button.dataset.title)));
+  renderChart(true);
+}
+function scrollLimit() { return Math.max(0,sheet.scrollHeight-sheet.clientHeight); }
+function updateProgress() { el('progress').style.width = (100*sheet.scrollTop/(scrollLimit() || 1))+'%'; }
+function stopScroll() {
+  cancelAnimationFrame(frame);
+  frame=0;
+  previousFrame=0;
+  fractionalScroll=0;
+  el('scroll').setAttribute('aria-pressed','false');
+  el('scroll').textContent=t('Start scrolling');
+}
+function tick(now) {
+  if (previousFrame) {
+    fractionalScroll += Number(el('speed').value)*Math.min(now-previousFrame,100)/1000;
+    const wholePixels = Math.floor(fractionalScroll);
+    if (wholePixels) { sheet.scrollTop += wholePixels; fractionalScroll-=wholePixels; }
+  }
+  previousFrame=now;
+  if (sheet.scrollTop >= scrollLimit()-1) stopScroll();
+  else frame=requestAnimationFrame(tick);
+}
+el('scroll').addEventListener('click',()=>{
+  if (frame) { stopScroll(); return; }
+  if (scrollLimit()<=0) return;
+  if (sheet.scrollTop>=scrollLimit()-1) sheet.scrollTop=0;
+  el('scroll').setAttribute('aria-pressed','true');
+  el('scroll').textContent=t('Pause scrolling');
+  frame=requestAnimationFrame(tick);
+});
+el('reset').addEventListener('click',()=>{stopScroll();sheet.scrollTop=0;});
+el('simplify').addEventListener('click',()=>{simplified=!simplified;renderChart();});
+el('mobileShapes').addEventListener('click',()=>{
+  const visible=el('shapeBox').classList.toggle('shown');
+  el('mobileShapes').textContent=t(visible?'Hide guitar shapes':'Show guitar shapes');
+  el('mobileShapes').setAttribute('aria-expanded',String(visible));
+});
+sheet.addEventListener('scroll',updateProgress,{passive:true});
+new ResizeObserver(()=>{updateProgress();el('scroll').disabled=scrollLimit()<=0;}).observe(sheet);
+
+function status(message = '', busy = false, action) {
+  statusMessage=message;
+  statusBusy=busy;
+  statusAction=action;
+  const panel = el('status');
+  panel.replaceChildren(item('span','',t(message)));
+  if (action) panel.append(action);
+  panel.hidden=!message;
+  panel.classList.toggle('busy',busy);
+}
+function begin() {
+  job?.abort();
+  tabSession?.stop();
+  el('listenTab').hidden=true;
+  job=new AbortController();
+  return job.signal;
+}
+function hideResults() { el('results').hidden=true; el('results').replaceChildren(); }
+function youtubeId(text) {
+  try {
+    const url = new URL(/^https?:\/\//i.test(text) ? text : 'https://'+text);
+    const host = url.hostname.replace(/^www\./,'');
+    const id = host==='youtu.be' ? url.pathname.split('/')[1] : /^(?:(?:m|music)\.)?youtube\.com$/.test(host) ? url.searchParams.get('v') || /^\/(?:shorts|live|embed)\/([^/]+)/.exec(url.pathname)?.[1] : '';
+    return /^[\w-]{11}$/.test(id??'') ? id : null;
+  } catch { return null; }
+}
+const hebrewQuery=text=>/\p{Script=Hebrew}/u.test(text);
+function searchLink(query) {
+  const link=item('a','quiet',t('Search on YouTube'));
+  link.href='https://www.youtube.com/results?search_query='+encodeURIComponent(query);
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  return link;
+}
+const watchLink=id=>'https://www.youtube.com/watch?v='+id;
+function videoLink(id) {
+  const link=item('a','quiet',t('Open on YouTube'));
+  link.href=watchLink(id);
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  return link;
+}
+function chartSearchLink(query) {
+  const isHebrew=hebrewQuery(query);
+  const link=item('a','quiet',t(isHebrew?'Search Hebrew chord sites':'Find a published chord sheet'));
+  const words=isHebrew?' אקורדים (site:unichord.co.il OR site:tab4u.com)':' guitar chords lyrics';
+  link.href='https://www.google.com/search?q='+encodeURIComponent(query+words);
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  return link;
+}
+function fallbackActions(query,id) {
+  const wrapper=item('span','source-actions','');
+  const listen=item('button','quiet',t('Listen to YouTube tab'));
+  listen.type='button';
+  listen.addEventListener('click',()=>el('listenTab').click());
+  wrapper.append(id?videoLink(id):searchLink(query),listen,chartSearchLink(query));
+  return wrapper;
+}
+function isAllOfMe(track) {
+  return simpleText(track.trackName || '')==='all of me' && simpleText(track.artistName || '')==='john legend';
+}
+function canAlignAllOfMe(lyrics) {
+  return lyrics.length>=20 && lyrics[0].start>=5 && lyrics[0].start<=16 && lyrics.at(-1).start>=220 && lyrics.at(-1).start<allOfMe.duration+4;
+}
+function allOfMeLyrics(track) {
+  return parseLrc(track?.syncedLyrics,allOfMe.duration).filter(line=>line.start>=5);
+}
+function setAllOfMe(track) {
+  selectedCatalog=track;
+  onlineLink=allOfMe.id;
+  const lyrics=allOfMeLyrics(track);
+  if (canAlignAllOfMe(lyrics)) {
+    selectSong({...allOfMe,sections:alignSongLyrics(lyrics,allOfMe.changes),chartNote:'Studio arrangement · estimated lyric alignment'});
+    status();
+    return;
+  }
+  const text=track?.plainLyrics || lyrics.map(line=>line.text).join('\n');
+  const sections=text ? practiceSheet(text,allOfMe.sections) : allOfMe.sections;
+  selectSong({...allOfMe,sections,chartNote:text?'Estimated chord placement':'Studio guitar arrangement'});
+  status(text?'':'Chord chart ready. Timed lyrics are unavailable right now.');
+}
+async function lookupLyrics(params,signal) {
+  const endpoint=window.CHORDRIPPER_LOCAL?'https://lrclib.net/api/search':'/api/lyrics';
+  const response=await fetch(endpoint+'?'+params,{signal:AbortSignal.any([signal,AbortSignal.timeout(9000)])});
+  if (!response.ok) throw new Error('Lyrics search is unavailable.');
+  return response.json();
+}
+async function openAllOfMe(signal) {
+  selectedCatalog=null;
+  onlineLink=allOfMe.id;
+  lastQuery=allOfMe.title+' '+allOfMe.artist;
+  selectSong({...allOfMe,chartNote:'Studio guitar arrangement'});
+  status('Chord chart ready. Loading the lyrics…',true);
+  try {
+    const results=await lookupLyrics(new URLSearchParams({track_name:allOfMe.title,artist_name:allOfMe.artist}),signal);
+    if (signal.aborted) return;
+    const tracks=results.filter(track=>isAllOfMe(track) && !track.instrumental && Math.abs(track.duration-allOfMe.duration)<=3);
+    const album='love in the future';
+    const timed=tracks.filter(track=>canAlignAllOfMe(allOfMeLyrics(track)));
+    const matched=timed.find(track=>simpleText(track.albumName || '').startsWith(album)) || timed[0] || tracks.find(track=>track.plainLyrics || track.syncedLyrics);
+    setAllOfMe(matched);
+  } catch {
+    if (!signal.aborted) setAllOfMe();
+  }
+}
+async function json(url, init) {
+  const response=await fetch(url,init);
+  const data=await response.json();
+  if (!response.ok) throw new Error(data.error || 'The service did not respond.');
+  return data;
+}
+function showChordFallback(query,id) {
+  selectedCatalog=null;
+  onlineLink=id;
+  lastQuery=query;
+  selectSong({title:query || 'YouTube',artist:'',id,sections:[],chartNote:'Chord chart unavailable'});
+  el('listenTab').hidden=false;
+  status('No chord chart found for this song.',false,fallbackActions(query,id));
+}
+function catalogOptions(signal) {
+  return window.CHORDRIPPER_LOCAL?{signal}:{base:'/catalog',signal};
+}
+async function addCatalogLyrics(song,signal) {
+  status('Chord chart ready. Loading the lyrics.',true);
+  try {
+    const params=new URLSearchParams({track_name:song.title});
+    if (song.artist) params.set('artist_name',song.artist);
+    const records=await lookupLyrics(params,signal);
+    if (signal.aborted) return;
+    const matches=records.filter(track=>!track.instrumental && simpleText(track.trackName || '')===simpleText(song.title)
+      && (!song.artist || simpleText(track.artistName || '')===simpleText(song.artist))
+      && (track.plainLyrics?.trim() || track.syncedLyrics?.trim()));
+    if (matches.length && (song.artist || new Set(matches.map(track=>simpleText(track.artistName || ''))).size===1)) {
+      const track=matches.find(track=>track.syncedLyrics?.trim()) || matches[0];
+      const words=track.plainLyrics?.trim() || parseLrc(track.syncedLyrics,track.duration).map(line=>line.text).join('\n');
+      if (words) {
+        const timed=parseLrc(track.syncedLyrics,track.duration);
+        const bars=song.sections.flatMap(section=>section.bars || []);
+        const hasTiming=timed.length && bars.length && bars.every(bar=>Number.isFinite(bar.start));
+        const onlyNames=song.sections.every(section=>section.label==='Chords used');
+        const sections=hasTiming?alignSongLyrics(timed,bars):onlyNames?
+          [{label:'Chords used',lines:[bars.map(chord=>({chord,text:''})),...words.split(/\r?\n/).map(text=>[{text}])]}]:
+          practiceSheet(words,song.sections);
+        current={...song,sections,reference:timed,chartNote:onlyNames?'Chord set · change positions unavailable':'Estimated chord placement'};
+        renderChart();
+        status();
+        return;
+      }
+    }
+  } catch { if (signal.aborted) return; }
+  status('Lyrics unavailable for this version.');
+}
+async function openChordMatch(match,query,signal) {
+  status('Loading chord chart…',true);
+  try {
+    const sections=await loadCatalogChords(match,catalogOptions(signal));
+    if (signal.aborted) return;
+    if (sections.length) {
+      const song={title:match.title,artist:match.artist,sections,catalog:true,checks:{catalog:true},chartNote:'Published chord progression'};
+      selectSong(song);
+      await addCatalogLyrics(song,signal);
+      if (!window.CHORDRIPPER_LOCAL && !signal.aborted) {
+        await searchRecordings([match.title,match.artist].filter(Boolean).join(' '),signal,{...match,sections,reference:current.reference});
+      }
+      return;
+    }
+  } catch { if (signal.aborted) return; }
+  await searchRecordings(query,signal);
+}
+async function searchSongs(query, signal) {
+  const normalized=simpleText(query);
+  if (allOfMe.aliases.includes(normalized)) { await openAllOfMe(signal);return; }
+  const matching=samples.find(song=>song.aliases.some(alias=>alias===normalized));
+  if (matching) {
+    selectSong(matching);
+    status();
+    return;
+  }
+  lastQuery=query;
+  status('Finding guitar chords…',true);
+  try {
+    const options=catalogOptions(signal);
+    const [catalogResult,hebrewResult]=await Promise.allSettled([findCatalogChords(query,options),publishedHebrew(query,options)]);
+    const matches=catalogResult.value || [];
+    const published=hebrewResult.value || [];
+    if (signal.aborted) return;
+    const exact=matches.find(song=>simpleText(`${song.title} ${song.artist}`)===normalized || simpleText(`${song.artist} ${song.title}`)===normalized);
+    if ((exact || matches.length===1) && !published.length) { await openChordMatch(exact || matches[0],query,signal);return; }
+    if (matches.length || published.length) {
+      const buttons=[...published,...matches].map(match=>{
+        if (match.url) {
+          const link=item('a','result','');
+          link.href=match.url;
+          link.target='_blank';
+          link.rel='noopener noreferrer';
+          const title=item('div','','');
+          title.dir='rtl';
+          title.append(item('strong','',match.title),item('span','',match.artist));
+          link.append(title,item('strong','',t('Open chord sheet on Unichord')));
+          return link;
+        }
+        const button=item('button','result','');
+        const line=item('div','','');
+        line.dir='auto';
+        line.append(item('strong','',match.title),item('span','',match.artist));
+        button.append(line,item('strong','',t('Show chords')));
+        button.addEventListener('click',()=>{hideResults();openChordMatch(match,query,begin());});
+        return button;
+      });
+      el('results').replaceChildren(...buttons);
+      el('results').hidden=false;
+      status('Choose the matching song.',false,hebrewQuery(query)?chartSearchLink(query):undefined);
+      return;
+    }
+  } catch { if (signal.aborted) return; }
+  await searchRecordings(query,signal);
+}
+async function searchRecordings(query,signal,refine) {
+  if (window.CHORDRIPPER_LOCAL) { showChordFallback(query);return; }
+  const normalized=simpleText(query);
+  const priorStatus=statusMessage;
+  status(refine?'Checking chord changes against the recording.':'Looking up the song…',true);
+  try {
+    const params=new URLSearchParams({q:query,lang:hebrewQuery(query)?'he':'en'});
+    const {videos}=await json('/api/search?'+params,{signal});
+    if (signal.aborted) return;
+    if (!videos.length) { if (refine) status(priorStatus); else showChordFallback(query);return; }
+    const tokens=normalized.split(' ').filter(Boolean);
+    const requestedAlt=/\b(?:cover|live|karaoke|remix)\b|קאבר|הופעה|קריוקי|רמיקס/u.test(normalized);
+    const goodMatches=videos.filter(video=>{
+      const title=simpleText(video.title);
+      const byline=simpleText(video.artist || '');
+      const available=new Set((title+' '+byline).split(' '));
+      const matches=tokens.every(token=>available.has(token));
+      const alternate=/\b(?:cover|live|karaoke|remix|lesson)\b|קאבר|הופעה|קריוקי|רמיקס|שיעור/u.test(title);
+      return matches && (requestedAlt || !alternate);
+    });
+    const official=goodMatches.find(video=>/\bofficial\b|קליפ רשמי|הערוץ הרשמי/u.test(simpleText(video.title+' '+(video.artist || ''))));
+    if (refine) {
+      const topic=goodMatches.find(video=>simpleText(video.title)===simpleText(refine.title) && simpleText(video.artist || '').replace(/ topic$/,'')===simpleText(refine.artist || ''));
+      const version=topic || official;
+      if (version && refine.artist) {
+        const cached=cachedSongs.get(version.id);
+        if (cached?.recordingTimed) {
+          selectSong({...cached,checks:{catalog:true,...crossCheck(refine.sections,cached.events,refine.reference,cached.transcript)}});
+          status();return;
+        }
+        const harmony=await loadAnalysis(version,'chords',signal);
+        signal.throwIfAborted();
+        const vocals=harmony.lyrics?.length?harmony:await loadAnalysis(version,'lyrics',signal);
+        signal.throwIfAborted();
+        const timed={title:refine.title,artist:refine.artist,id:version.id,key:harmony.key,bpm:harmony.bpm,recordingTimed:true,events:harmony.chords,transcript:vocals.lyrics,
+          checks:{catalog:true,...crossCheck(refine.sections,harmony.chords,refine.reference,vocals.lyrics)},
+          sections:alignSongLyrics(vocals.lyrics,harmony.chords),chartNote:'Chord changes and lyrics timed from the same recording'};
+        cachedSongs.set(version.id,timed);
+        selectSong(timed);
+        status();
+      } else status(priorStatus);
+      return;
+    }
+    const selected=official || (goodMatches.length===1?goodMatches[0]:null);
+    if (selected) { await analyze({...selected,query},signal);return; }
+    const buttons=videos.map(video=>{
+      const button=item('button','result','');
+      const line=item('div','','');
+      line.dir='auto';
+      line.append(item('strong','',video.title),item('span','',video.artist || 'YouTube'));
+      button.append(line,item('strong','',t('Open song')));
+      button.addEventListener('click',()=>{hideResults();analyze({...video,query},begin());});
+      return button;
+    });
+    el('results').replaceChildren(...buttons);
+    el('results').hidden=false;
+    status('Choose the version you want to play.');
+  } catch(error) {
+    if (!signal.aborted) { if (refine) status(priorStatus); else showChordFallback(query); }
+  }
+}
+const cachedSongs = new Map();
+async function pause(ms, signal) {
+  return new Promise((resolve,reject)=>{
+    if (signal.aborted) { reject(signal.reason); return; }
+    const id=setTimeout(()=>{signal.removeEventListener('abort',cancel);resolve();},ms);
+    function cancel() {clearTimeout(id);reject(signal.reason);}
+    signal.addEventListener('abort',cancel,{once:true});
+  });
+}
+async function loadAnalysis(video,kind,signal) {
+  let entry=await json('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:video.id,kind}),signal});
+  const deadline=Date.now()+210000;
+  while (!entry[kind] && Date.now()<deadline) {
+    if (!entry.jobId) throw new Error('The service did not return a job.');
+    await pause(6000,signal);
+    entry=await json('/api/job/'+encodeURIComponent(entry.jobId)+'?v='+encodeURIComponent(video.id),{signal});
+  }
+  if (!entry[kind]?.length) throw new Error(`No timed ${kind} found for this recording.`);
+  return entry;
+}
+async function analyze(video, signal) {
+  const cached=cachedSongs.get(video.id);
+  if (cached) { selectSong(cached);status();return; }
+  status('Analyzing the recording for chords…',true);
+  try {
+    const harmony=await loadAnalysis(video,'chords',signal);
+    if (signal.aborted) return;
+    const lyrics=harmony.lyrics || [];
+    const song={id:video.id,events:harmony.chords,title:video.title || video.query || harmony.title || 'YouTube',artist:video.artist || harmony.artist,key:harmony.key,bpm:harmony.bpm,sections:lyrics.length?alignSongLyrics(lyrics,harmony.chords):sectionsFromEvents(harmony.chords),chartNote:lyrics.length?'Automatic transcription':''};
+    selectSong(song);
+    if (!lyrics.length) {
+      status('Finding words for this recording.',true);
+      try {
+        const result=await loadAnalysis(video,'lyrics',signal);
+        if (signal.aborted) return;
+        song.sections=alignSongLyrics(result.lyrics,harmony.chords);
+        song.chartNote='Estimated chord placement';
+        renderChart();
+      } catch {
+        if (signal.aborted) return;
+        await addCatalogLyrics(song,signal);
+        return;
+      }
+    }
+    cachedSongs.set(video.id,song);
+    status();
+  } catch {
+    if (!signal.aborted) showChordFallback(video.query || video.title || lastQuery,video.id);
+  }
+}
+function sectionsFromEvents(events) {
+  const sections=[];
+  for (let index=0;index<events.length;index+=8) {
+    const bars=events.slice(index,index+8);
+    sections.push({label:timeLabel(bars[0].start),bars});
+  }
+  return sections;
+}
+el('search').addEventListener('submit',event=>{
+  event.preventDefault();
+  const query=el('query').value.trim();
+  if (!query) return;
+  hideResults();
+  const signal=begin();
+  const id=youtubeId(query);
+  if (id===allOfMe.id) openAllOfMe(signal);
+  else if (id && window.CHORDRIPPER_LOCAL) {
+    onlineLink=id;
+    selectedCatalog=null;
+    el('listenTab').hidden=false;
+    status('Open the video, then share its tab audio to detect chords. Search by title if you also want to look up the lyrics.',false,videoLink(id));
+  } else if (id) analyze({id},signal);
+  else searchSongs(query,signal);
+});
+for (const song of samples) {
+  const chip=item('button','chip',song.title);
+  chip.type='button';
+  chip.dataset.title=song.title;
+  chip.addEventListener('click',()=>{begin(); hideResults(); status(); el('query').value=''; selectSong(song);});
+  el('samples').append(chip);
+}
+el('upload').addEventListener('click',()=>el('file').click());
+el('pasteChart').addEventListener('click',()=>{
+  el('chartName').value=el('query').value.trim() || '';
+  el('chartDialog').showModal();
+});
+el('closeChart').addEventListener('click',()=>el('chartDialog').close());
+el('chartForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const title=el('chartName').value.trim(),input=el('chartInput').value.trim();
+  if (!title || !input) return;
+  begin();hideResults();status();
+  selectSong({title,sections:chartFromText(input),pasted:true});
+  el('chartDialog').close();
+});
+el('listenTab').addEventListener('click',async()=>{
+  if (tabSession) { tabSession.stop();return; }
+  const track=selectedCatalog;
+  const expectedID=onlineLink;
+  const query=track?track.trackName+' '+track.artistName:lastQuery;
+  if (!navigator.mediaDevices?.getDisplayMedia) {
+    status('Tab audio is unavailable here. Open the downloaded HTML in desktop Chrome or use an audio file.',false,fallbackActions(query,expectedID));
+    return;
+  }
+  const signal=begin();
+  const button=el('listenTab');
+  button.hidden=false;
+  button.disabled=true;
+  let stream;
+  try {
+    stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{suppressLocalAudioPlayback:false}});
+    if (signal.aborted) return;
+    if (!stream.getAudioTracks().length) throw new Error('Choose a browser tab and enable sharing its audio.');
+    const audio=await getAudioModule();
+    if (signal.aborted) return;
+    tabSession=await audio.trackTab(stream,{signal,onStart:()=>{
+      button.textContent=t('Finish detecting chords');
+      status('Listening for chords. Play the recording from the beginning, then choose Finish detecting chords.');
+    },onStop:chords=>{
+      button.textContent=t('Listen to YouTube tab');
+      tabSession=null;
+      if (signal.aborted) return;
+      if (!chords.length) { status('No clear chords detected. Check that audio is playing and was shared.',false,fallbackActions(query,expectedID));return; }
+      const lyrics=track?parseLrc(track.syncedLyrics,track.duration):[];
+      const sections=lyrics.length ? alignSongLyrics(lyrics,chords) : track?.plainLyrics ? practiceSheet(track.plainLyrics,sectionsFromEvents(chords)) : sectionsFromEvents(chords);
+      selectSong({title:track?.trackName || lastQuery || 'YouTube recording',artist:track?.artistName,id:expectedID,local:true,sections,chartNote:(lyrics.length || track?.plainLyrics)?'Estimated chord placement':''});
+      status(lyrics.length?'Chart ready. Chord placement assumes playback began at the start of the matching recording.':'Chord chart ready. Timed lyrics were unavailable.');
+    }});
+    stream=null;
+  } catch(error) {
+    if (!signal.aborted) status(error.name==='NotAllowedError'||error.name==='SecurityError'?'Tab sharing was blocked or canceled. Use desktop Chrome or analyze an audio file.':error.message,false,fallbackActions(query,expectedID));
+  } finally {
+    stream?.getTracks().forEach(track=>track.stop());
+    button.disabled=false;
+  }
+});
+function getAudioModule() {return window.chordRipperAudio ? Promise.resolve(window.chordRipperAudio) : import('/audio.js');}
+el('verifyAudio').addEventListener('click',()=>el('verifyFile').click());
+el('verifyFile').addEventListener('change',async event=>{
+  const file=event.target.files[0],song=current;
+  event.target.value='';
+  if (!file || !song.events?.length) return;
+  const signal=begin();
+  status('Comparing chord changes with the audio file.',true);
+  try {
+    const module=await getAudioModule();
+    const observed=await module.recognize(file,signal);
+    if (signal.aborted || song!==current) return;
+    if (!observed.length) throw new Error(t('No clear chords detected.'));
+    song.checks={...song.checks,audio:compareRecording(song.events,observed)};
+    renderChart();
+    status();
+  } catch(error) { if (!signal.aborted) status(error.message); }
+});
+el('file').addEventListener('change',async event=>{
+  const file=event.target.files[0];
+  event.target.value='';
+  if (!file) return;
+  const catalog=selectedCatalog;
+  const signal=begin();
+  hideResults();
+  status('Listening for chord changes in your audio file…',true);
+  try {
+    const response=await getAudioModule();
+    const chords=await response.recognize(file,signal);
+    if (signal.aborted) return;
+    if (!chords.length) throw new Error('No clear chords detected. Try a recording with audible guitar or piano.');
+    const lyrics=catalog?parseLrc(catalog.syncedLyrics,catalog.duration):[];
+    selectSong({title:lyrics.length?catalog.trackName:file.name.replace(/\.[^.]+$/,''),artist:lyrics.length?catalog.artistName:undefined,local:true,sections:lyrics.length?alignSongLyrics(lyrics,chords):catalog?.plainLyrics?practiceSheet(catalog.plainLyrics,sectionsFromEvents(chords)):sectionsFromEvents(chords),chartNote:(lyrics.length || catalog?.plainLyrics)?'Estimated chord placement':''});
+    status(lyrics.length?'Chord placement uses the selected lyrics. It works best when the file is the same recording.':'');
+  } catch(error) { if (!signal.aborted) status(error.message || 'Could not read that audio file.'); }
+});
+el('language').addEventListener('click',()=>{
+  language=language==='he'?'en':'he';
+  try {localStorage.setItem('chordripper-language',language);} catch {}
+  applyLanguage();
+});
+applyLanguage();
+selectSong(samples[0]);
+
+</script>
+</body>
+</html>
