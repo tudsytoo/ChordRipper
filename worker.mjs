@@ -64,35 +64,194 @@ function searchTree(tree) {
   return videos;
 }
 
+const unichordHost = 'https://unichord.co.il';
+const unichordHeaders = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  'Accept-Language': 'he-IL,he;q=0.9,en;q=0.5'
+};
+const hebrewSearchCache = new Map();
+const hebrewSongCache = new Map();
+let unichordNonceCache;
 let hebrewIndex;
-async function hebrewCharts(query) {
-  if (!hebrewIndex || hebrewIndex.expires <= Date.now()) {
-    const response = await fetch('https://unichord.co.il/', { signal: AbortSignal.timeout(5000) });
-    if (!response.ok) return json([]);
-    const html = await response.text();
-    const entries = new Map();
-    for (const match of html.matchAll(/<a\b[^>]*\bhref=["']((?:https:\/\/unichord\.co\.il)?\/shirim\/[^"'?#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
-      const url = new URL(match[1], 'https://unichord.co.il/');
-      const label = decodeEntities(match[2].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ')).replace(/\s+/g, ' ').trim();
-      const parts = label.split(/\s+[–—-]\s+/u);
-      if (parts.length !== 2 || !parts.every(part => /\p{Script=Hebrew}/u.test(part))) continue;
-      entries.set(url.href, { url: url.href, title: parts[0], artist: parts[1] });
-    }
-    if (entries.size) hebrewIndex = { songs: [...entries.values()], expires: Date.now() + 15 * 60_000 };
-  }
-  const key = value => value.normalize('NFKD').toLowerCase().replace(/\p{M}|['״׳’"]/gu, '').match(/[\p{L}\p{N}]+/gu) || [];
-  const terms = key(query);
-  const items = (hebrewIndex?.songs || []).filter(({ title, artist }) => {
-    const words = key(title);
-    const available = new Set([...words, ...key(artist)]);
-    return terms.every(term => available.has(term)) && words.some(word => terms.includes(word));
-  });
-  return json(
-    items
-      .sort((a, b) => Number(key(b.title).join(' ') === terms.join(' ')) - Number(key(a.title).join(' ') === terms.join(' ')))
-      .slice(0, 12)
-  );
+
+function cacheSet(map, key, value, ttlMs, maxEntries = 100) {
+  if (map.size >= maxEntries) map.delete(map.keys().next().value);
+  map.set(key, { value, expires: Date.now() + ttlMs });
 }
+
+function cacheGet(map, key) {
+  const hit = map.get(key);
+  if (!hit) return null;
+  if (hit.expires <= Date.now()) {
+    map.delete(key);
+    return null;
+  }
+  return hit.value;
+}
+
+function hebrewTokens(value) {
+  return String(value || '')
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/\p{M}+/gu, '')
+    .replace(/['״׳’"“”]/gu, '')
+    .replace(/יי+/gu, 'י')
+    .replace(/וו+/gu, 'ו')
+    .match(/[\p{L}\p{N}]+/gu) || [];
+}
+
+function extractSlug(urlStr) {
+  try {
+    const parsed = new URL(urlStr, unichordHost);
+    if (parsed.hostname !== 'unichord.co.il') return '';
+    const match = /^\/shirim\/([^/?#]+)\/?$/.exec(parsed.pathname);
+    return match ? decodeURIComponent(match[1]) : '';
+  } catch {
+    return '';
+  }
+}
+
+async function getUnichordNonce() {
+  if (unichordNonceCache && unichordNonceCache.expires > Date.now()) return unichordNonceCache.value;
+  const response = await fetch(unichordHost + '/', { headers: unichordHeaders, signal: AbortSignal.timeout(5000) });
+  if (!response.ok) return '';
+  const html = await response.text();
+  const nonce = /"search_nonce":"([^"]+)"/.exec(html)?.[1] || '';
+  if (nonce) unichordNonceCache = { value: nonce, expires: Date.now() + 6 * 3600_000 };
+  return nonce;
+}
+
+function scoreHebrewMatch(terms, title, artist) {
+  const titleWords = hebrewTokens(title);
+  const artistWords = hebrewTokens(artist);
+  const allWords = [...titleWords, ...artistWords];
+  if (!terms.length || !allWords.length) return 0;
+  const wordSet = new Set(allWords);
+  const exactAll = terms.every(term => wordSet.has(term));
+  const prefixAll = exactAll || terms.every(term =>
+    wordSet.has(term) || (term.length >= 2 && allWords.some(word => word.startsWith(term)))
+  );
+  if (!prefixAll) return 0;
+  let score = exactAll ? 100 : 60;
+  const qStr = terms.join(' ');
+  const tStr = titleWords.join(' ');
+  const aStr = artistWords.join(' ');
+  if (titleWords.some(w => terms.includes(w))) score += 40;
+  if (artistWords.some(w => terms.includes(w))) score += 25;
+  if (tStr === qStr || `${tStr} ${aStr}` === qStr || `${aStr} ${tStr}` === qStr) score += 80;
+  else if (aStr === qStr) score += 50;
+  return score;
+}
+
+async function queryUnichordAjax(query, nonce = '') {
+  const body = new URLSearchParams({ action: 'achord_search_songs', query, page: '1' });
+  if (nonce) body.set('nonce', nonce);
+  const response = await fetch(unichordHost + '/wp-admin/admin-ajax.php', {
+    method: 'POST',
+    headers: { ...unichordHeaders, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body,
+    signal: AbortSignal.timeout(6000)
+  });
+  if (!response.ok) return null;
+  const payload = await response.json().catch(() => null);
+  if (!payload?.success || !Array.isArray(payload.data?.results)) return null;
+  return payload.data.results;
+}
+
+async function hebrewCharts(query) {
+  const terms = hebrewTokens(query);
+  if (!terms.length) return json([]);
+  const cacheKey = terms.join(' ');
+  const cached = cacheGet(hebrewSearchCache, cacheKey);
+  if (cached) return json(cached);
+
+  let rawResults = null;
+  try {
+    rawResults = await queryUnichordAjax(query);
+    if (!rawResults) {
+      const nonce = await getUnichordNonce();
+      if (nonce) rawResults = await queryUnichordAjax(query, nonce);
+    }
+  } catch {}
+
+  const candidates = new Map();
+  if (Array.isArray(rawResults)) {
+    for (const entry of rawResults) {
+      const slug = extractSlug(entry?.url || '');
+      if (!slug) continue;
+      const artist = decodeEntities(String(entry.singer || '')).trim();
+      let title = decodeEntities(String(entry.display_title || entry.title || '')).trim();
+      if (artist && title.includes('–')) {
+        const parts = title.split(/\s+[–—-]\s+/u);
+        if (parts.length >= 2 && hebrewTokens(parts.at(-1)).join(' ') === hebrewTokens(artist).join(' ')) {
+          title = parts.slice(0, -1).join(' – ').trim();
+        }
+      }
+      if (!title) continue;
+      const url = `${unichordHost}/shirim/${encodeURIComponent(slug)}/`;
+      candidates.set(slug, { title, artist, slug, url, source: 'unichord' });
+    }
+  } else {
+    // Fallback to homepage index only if AJAX failed
+    try {
+      if (!hebrewIndex || hebrewIndex.expires <= Date.now()) {
+        const response = await fetch(unichordHost + '/', { headers: unichordHeaders, signal: AbortSignal.timeout(5000) });
+        if (response.ok) {
+          const html = await response.text();
+          const entries = new Map();
+          for (const match of html.matchAll(/<a\b[^>]*\bhref=["']((?:https:\/\/unichord\.co\.il)?\/shirim\/[^"'?#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+            const slug = extractSlug(match[1]);
+            const label = decodeEntities(match[2].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ')).replace(/\s+/g, ' ').trim();
+            const parts = label.split(/\s+[–—-]\s+/u);
+            if (!slug || parts.length !== 2 || !parts.every(part => /\p{Script=Hebrew}/u.test(part))) continue;
+            entries.set(slug, { title: parts[0], artist: parts[1], slug, url: `${unichordHost}/shirim/${encodeURIComponent(slug)}/`, source: 'unichord' });
+          }
+          if (entries.size) hebrewIndex = { songs: [...entries.values()], expires: Date.now() + 15 * 60_000 };
+        }
+      }
+      for (const song of hebrewIndex?.songs || []) candidates.set(song.slug, song);
+    } catch {}
+  }
+
+  const ranked = [...candidates.values()]
+    .map(song => ({ song, score: scoreHebrewMatch(terms, song.title, song.artist) }))
+    .filter(item => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 12)
+    .map(item => item.song);
+
+  cacheSet(hebrewSearchCache, cacheKey, ranked, 10 * 60_000);
+  return json(ranked);
+}
+
+async function hebrewSong(rawSlug) {
+  const slug = String(rawSlug || '').trim();
+  if (!slug || slug.length > 200 || /[\\/?#]|\.\./.test(slug)) {
+    return json({ error: 'Invalid Hebrew song slug.' }, 400);
+  }
+  const cached = cacheGet(hebrewSongCache, slug);
+  if (cached) return json(cached);
+
+  const url = `${unichordHost}/shirim/${encodeURIComponent(slug)}/`;
+  const response = await fetch(url, { headers: unichordHeaders, signal: AbortSignal.timeout(7000) });
+  if (!response.ok) return json({ error: 'Hebrew chord sheet could not be loaded.' }, 502);
+  const html = await response.text();
+  const rawAttr = /data-song-raw="([^"]*)"/.exec(html)?.[1];
+  if (!rawAttr) return json({ error: 'Chord sheet content was not found.' }, 404);
+
+  const raw = decodeEntities(rawAttr).replace(/\r\n?/g, '\n').trim();
+  const title = decodeEntities(/<h1[^>]*class="[^"]*achord-title[^"]*"[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1]?.replace(/<[^>]+>/g, '') || '').trim();
+  const artist = decodeEntities(/<h2[^>]*class="[^"]*achord-performer[^"]*"[^>]*>([\s\S]*?)<\/h2>/i.exec(html)?.[1]?.replace(/<[^>]+>/g, '') || '').trim();
+  const capoNum = Number.parseInt(/data-base-capo="(\d+)"/.exec(html)?.[1] || '0', 10);
+  const capo = Number.isInteger(capoNum) && capoNum >= 0 && capoNum <= 7 ? capoNum : 0;
+  const ytCandidate = /(?:youtube\.com\/embed\/|youtu\.be\/|data-youtube-id=["'])([\w-]{11})/.exec(html)?.[1] || '';
+  const videoId = idPattern.test(ytCandidate) ? ytCandidate : undefined;
+
+  const song = { title, artist, raw, capo, videoId, url, source: 'unichord' };
+  cacheSet(hebrewSongCache, slug, song, 30 * 60_000);
+  return json(song);
+}
+
 
 async function videoSearch(query, env, language) {
   if (env.YOUTUBE_API_KEY) {
@@ -282,10 +441,15 @@ async function poll(jobId, videoId) {
     return json({ error: 'The service could not analyze this video. Try another recording or analyze an audio file.' }, 422);
   }
   if (!['complete', 'completed', 'done', 'success', 'succeeded', 'finished', 'ready'].includes(status) && !job.result) {
-    return json({ jobId }, 202);
+    const pct = Number(job.progress_percentage);
+    return json({
+      jobId,
+      ...(Number.isFinite(pct) && pct >= 0 ? { progress: Math.min(99, Math.round(pct)) } : {}),
+      ...(typeof job.message === 'string' && job.message.trim() ? { message: job.message.trim().slice(0, 120) } : {})
+    }, 202);
   }
   const result = await upstream(path + '/result');
-  if (result.status === 409) return json({ jobId }, 202);
+  if (result.status === 409) return json({ jobId, progress: 99 }, 202);
   if (!result.ok) return upstreamError(result);
   const chart = normalizeResults(await result.json());
   const source = (!chart.title && idPattern.test(videoId ?? '')) ? await metadata(videoId) : {};
@@ -357,6 +521,11 @@ export default {
           return query?.length <= 300 && /\p{Script=Hebrew}/u.test(query)
             ? await hebrewCharts(query)
             : json([]);
+        }
+
+        if (url.pathname === '/catalog/hebrew/song') {
+          const slug = url.searchParams.get('slug')?.trim();
+          return slug ? await hebrewSong(slug) : json({ error: 'Missing Hebrew song slug.' }, 400);
         }
 
         if (url.pathname === '/catalog/api/search') {

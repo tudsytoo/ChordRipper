@@ -1258,7 +1258,111 @@ window.songSheets = (() => {
     return result;
   }
 
-  return { chartFromText, parseLrc, alignSongLyrics, practiceSheet };
+  function parseUnichordLine(line) {
+    const bracketRe = /\[([^\]]+)\]/g;
+    const validChords = [...line.matchAll(bracketRe)].filter(m => isValidChord(m[1]));
+    if (!validChords.length) return [{ text: line.trim() }];
+
+    // Chord-only line (e.g. "[D] [D/F#] [A] [Bm]"): preserve LTR progression order
+    const withoutChords = line.replace(bracketRe, '').replace(/[\s|/\-–—x\d().,:;]+/gi, '');
+    if (!withoutChords) {
+      return validChords.map(m => ({ chord: normalizeSymbol(m[1]), text: '' }));
+    }
+
+    // Hebrew Unichord format places [Chord] immediately after the word/syllable it belongs to
+    // e.g. "תנו[Am] לשמש לעלות[Dm]" or "לה[E7]ולכים[Am]"
+    const pieces = [];
+    const words = line.trim().split(/\s+/);
+    words.forEach((word, wordIdx) => {
+      const space = wordIdx < words.length - 1 ? ' ' : '';
+      const matches = [...word.matchAll(bracketRe)].filter(m => isValidChord(m[1]));
+      if (!matches.length) {
+        pieces.push({ text: word + space });
+        return;
+      }
+      let cursor = 0;
+      matches.forEach((m, idx) => {
+        const before = word.slice(cursor, m.index);
+        cursor = m.index + m[0].length;
+        const isLast = idx === matches.length - 1;
+        const after = isLast ? word.slice(cursor) : '';
+        const chord = normalizeSymbol(m[1]);
+        if (before) {
+          pieces.push({ chord, text: before + (isLast && !after ? space : '') });
+          if (after) pieces.push({ text: after + space });
+        } else if (after) {
+          pieces.push({ chord, text: after + space });
+        } else {
+          pieces.push({ chord, text: isLast ? space : '' });
+        }
+      });
+    });
+    return pieces;
+  }
+
+  function parseUnichordChart(raw) {
+    const cleaned = String(raw || '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/^\s*(?:פתיחה|מעבר|סיום)?\s*\(\s*(?:משמאל לימין|מימין לשמאל)\s*\)\s*$/gmu, '')
+      .trim();
+    const rawBlocks = cleaned.split(/\n\s*\n/).filter(Boolean);
+    const sections = [];
+    const barSections = [];
+    const allChords = [];
+    let pendingLabel = '';
+
+    const pushSection = (label, lines, bars) => {
+      if (lines.length) sections.push(label ? { label, lines } : { lines });
+      if (bars.length) barSections.push({ label: label || (barSections.length ? 'Progression' : 'Intro'), bars });
+    };
+
+    for (const block of rawBlocks) {
+      const rawLines = block.split('\n').map(l => l.trim()).filter(Boolean);
+      if (!rawLines.length) continue;
+      let startIdx = 0;
+      let label = pendingLabel;
+      pendingLabel = '';
+
+      if (headerPattern.test(rawLines[0])) {
+        label = rawLines[0].replace(/^\[|\]$/g, '').replace(/:$/, '').trim();
+        startIdx = 1;
+        if (startIdx >= rawLines.length) {
+          pendingLabel = label;
+          continue;
+        }
+      }
+
+      let lines = [];
+      let bars = [];
+      for (let i = startIdx; i < rawLines.length; i++) {
+        const line = rawLines[i];
+        if (headerPattern.test(line)) {
+          pushSection(label, lines, bars);
+          lines = [];
+          bars = [];
+          label = line.replace(/^\[|\]$/g, '').replace(/:$/, '').trim();
+          continue;
+        }
+        const parsed = parseUnichordLine(line);
+        lines.push(parsed);
+        for (const piece of parsed) {
+          if (piece.chord) {
+            bars.push(piece.chord);
+            allChords.push(piece.chord);
+          }
+        }
+      }
+      pushSection(label, lines, bars);
+    }
+
+    return {
+      sections,
+      barSections,
+      key: window.chordTheory.estimateKey(allChords)
+    };
+  }
+
+  return { chartFromText, parseUnichordChart, parseLrc, alignSongLyrics, practiceSheet };
 })();
 </script>
 
@@ -1293,7 +1397,7 @@ globalThis.chordCatalog = (() => {
     ['אני סולחת', "ג'וזי כץ", 'אני-סולחת-גוזי-כץ'],
     ['אלוהים מרחם על ילדי הגן', 'מתי כספי, שלמה גרוניך', 'אלוהים-מרחם-על-ילדי-הגן-מתי-כספי-שלמה'],
     ['הבלדה על יואל משה סלומון', 'אריק איינשטיין', 'הבלדה-על-יואל-משה-סלומון-אריק-איינשט']
-  ].map(([title, artist, slug]) => ({ title, artist, url: 'https://unichord.co.il/shirim/' + encodeURIComponent(slug) + '/' }));
+  ].map(([title, artist, slug]) => ({ title, artist, slug, url: 'https://unichord.co.il/shirim/' + encodeURIComponent(slug) + '/', source: 'unichord' }));
 
   const sectionNames = {
     intro: 'Intro', verse: 'Verse', chorus: 'Chorus', prechorus: 'Pre-chorus', postchorus: 'Chorus',
@@ -1307,6 +1411,8 @@ globalThis.chordCatalog = (() => {
       .toLowerCase()
       .replace(/\p{M}+/gu, '')
       .replace(/['’‘׳״"“”]/gu, '')
+      .replace(/יי+/gu, 'י')
+      .replace(/וו+/gu, 'ו')
       .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .trim();
   }
@@ -1676,9 +1782,27 @@ globalThis.chordCatalog = (() => {
         songs = [...rows, ...songs];
       } catch { signal?.throwIfAborted(); }
     }
-    return [...new Map(songs.filter(song => matchScore(query, song) > 0).map(song => [song.url, song])).values()]
+    return [...new Map(songs.filter(song => matchScore(query, song) > 0).map(song => [song.slug || song.url, song])).values()]
       .sort((a, b) => matchScore(query, b) - matchScore(query, a))
-      .slice(0, 8);
+      .slice(0, 10);
+  }
+
+  async function loadHebrewChart(song, { base, signal } = {}) {
+    if (base !== '/catalog' || !song?.slug) return null;
+    const data = await request('/catalog/hebrew/song?' + new URLSearchParams({ slug: song.slug }), signal, 8000);
+    if (!data?.raw) return null;
+    const parsed = window.songSheets.parseUnichordChart(data.raw);
+    if (!parsed.sections.length) return null;
+    return {
+      title: data.title || song.title,
+      artist: data.artist || song.artist || '',
+      key: parsed.key,
+      preferredCapo: data.capo || 0,
+      videoId: data.videoId || null,
+      url: data.url || song.url,
+      sections: parsed.sections,
+      barSections: parsed.barSections
+    };
   }
 
   async function findAlignedCharts(query, { base, signal }) {
@@ -1818,6 +1942,9 @@ globalThis.chordCatalog = (() => {
   }
 
   async function find(query, { base = api, signal } = {}) {
+    // Skip English-only catalogs (wbou, HuggingFace Spotify/Chordonomicon) for Hebrew queries
+    if (/\p{Script=Hebrew}/u.test(query)) return [];
+
     // Server mode: try proxied wbou API first
     if (base === '/catalog') {
       try {
@@ -1829,11 +1956,9 @@ globalThis.chordCatalog = (() => {
 
     // Fast primary catalog: jammai/chords_and_lyrics (135k+ aligned chords & lyrics sheets, ~500ms)
     let aligned = { matches: [], artistRequested: false };
-    if (!/\p{Script=Hebrew}/u.test(query)) {
-      try {
-        aligned = await findAlignedCharts(query, { base, signal });
-      } catch { signal?.throwIfAborted(); }
-    }
+    try {
+      aligned = await findAlignedCharts(query, { base, signal });
+    } catch { signal?.throwIfAborted(); }
 
     // If we found an exact artist match (or title-only matches), return immediately!
     if (aligned.matches.length && (!aligned.artistRequested || aligned.matches.some(m => m._artistMatched))) {
@@ -1906,7 +2031,7 @@ globalThis.chordCatalog = (() => {
     } catch { signal?.throwIfAborted(); return fallback; }
   }
 
-  return { find, chart, searchKey, cleanTrackTitle, normalizeSong, publishedHebrew, parseHarteChord, parsePythonDict };
+  return { find, chart, searchKey, cleanTrackTitle, normalizeSong, publishedHebrew, loadHebrewChart, parseHarteChord, parsePythonDict };
 })();
 </script>
 
@@ -2195,7 +2320,7 @@ const item = (tag, className, text) => Object.assign(document.createElement(tag)
 const sheet = el('sheet');
 const { normalizeSymbol, parseChord, displayNote, keySpelling, chordName, basicQuality, estimateKey } = window.chordTheory;
 const { chartFromText, alignSongLyrics, parseLrc, practiceSheet } = window.songSheets;
-const { find: findCatalogChords, chart: loadCatalogChords, searchKey: simpleText, cleanTrackTitle, publishedHebrew } = globalThis.chordCatalog;
+const { find: findCatalogChords, chart: loadCatalogChords, searchKey: simpleText, cleanTrackTitle, publishedHebrew, loadHebrewChart } = globalThis.chordCatalog;
 
 const hebrew = {
   'Find a song. Play it.': 'מוצאים שיר ומנגנים',
@@ -2323,7 +2448,9 @@ const hebrew = {
   'Transpose up': 'טרנספוזיציה למעלה',
   'Reset transpose': 'איפוס טרנספוזיציה',
   'Aligned chord & lyric sheet': 'דף אקורדים ומילים מתואם',
-  'Chords & lyrics dataset': 'מאגר אקורדים ומילים'
+  'Chords & lyrics dataset': 'מאגר אקורדים ומילים',
+  'Published Hebrew chord sheet': 'דף אקורדים בעברית (יוניקורד)',
+  'Lyrics synced with detected chords': 'מילים מתוזמנות עם האקורדים שזוהו'
 };
 
 function initialLanguage() {
@@ -3485,6 +3612,47 @@ async function openChordMatch(match, query, signal) {
   await searchRecordings(query, signal);
 }
 
+const cachedHebrewSongs = new Map();
+async function openHebrewMatch(match, query, signal) {
+  if (window.CHORDRIPPER_LOCAL || !match?.slug) {
+    if (match?.url) window.open(match.url, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  const cached = cachedHebrewSongs.get(match.slug);
+  if (cached) {
+    selectedCatalog = null;
+    onlineLink = cached.id || null;
+    selectSong(cached);
+    status();
+    return;
+  }
+  status('Loading chord chart…', true);
+  try {
+    const loaded = await loadHebrewChart(match, catalogOptions(signal));
+    if (signal.aborted) return;
+    if (loaded?.sections?.length) {
+      const song = {
+        title: loaded.title,
+        artist: loaded.artist,
+        key: loaded.key,
+        preferredCapo: loaded.preferredCapo || 0,
+        id: loaded.videoId || undefined,
+        sections: loaded.sections,
+        barSections: loaded.barSections,
+        catalog: true,
+        chartNote: 'Published Hebrew chord sheet'
+      };
+      cachedHebrewSongs.set(match.slug, song);
+      selectedCatalog = null;
+      onlineLink = loaded.videoId || null;
+      selectSong(song);
+      status();
+      return;
+    }
+  } catch { if (signal.aborted) return; }
+  await searchRecordings(query, signal);
+}
+
 async function searchSongs(query, signal) {
   const normalized = simpleText(query);
   if (allOfMe.aliases.includes(normalized)) { await openAllOfMe(signal); return; }
@@ -3497,13 +3665,56 @@ async function searchSongs(query, signal) {
     return;
   }
   lastQuery = query;
+  const isHebrew = hebrewQuery(query);
   status('Finding guitar chords…', true);
   try {
     const options = catalogOptions(signal);
-    const [catalogResult, hebrewResult] = await Promise.allSettled([findCatalogChords(query, options), publishedHebrew(query, options)]);
-    const matches = catalogResult.status === 'fulfilled' ? (catalogResult.value || []) : [];
-    const published = hebrewResult.status === 'fulfilled' ? (hebrewResult.value || []) : [];
+    let matches = [];
+    let published = [];
+    if (isHebrew) {
+      published = await publishedHebrew(query, options);
+    } else {
+      matches = await findCatalogChords(query, options);
+    }
     if (signal.aborted) return;
+
+    if (isHebrew && published.length) {
+      const exactHebrew = published.find(song => {
+        const ct = simpleText(song.title);
+        const a = simpleText(song.artist);
+        return ct === normalized || `${ct} ${a}` === normalized || `${a} ${ct}` === normalized;
+      });
+      if (!window.CHORDRIPPER_LOCAL && (exactHebrew || published.length === 1) && (exactHebrew || published[0]).slug) {
+        await openHebrewMatch(exactHebrew || published[0], query, signal);
+        return;
+      }
+      const buttons = published.map(match => {
+        if (!window.CHORDRIPPER_LOCAL && match.slug) {
+          const button = item('button', 'result', '');
+          button.type = 'button';
+          const title = item('div', '', '');
+          title.dir = 'rtl';
+          title.append(item('strong', '', match.title), item('span', '', match.artist));
+          button.append(title, item('span', 'result-action', t('Show chords')));
+          button.addEventListener('click', () => { hideResults(); openHebrewMatch(match, query, begin()); });
+          return button;
+        }
+        const link = item('a', 'result', '');
+        link.href = match.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const title = item('div', '', '');
+        title.dir = 'rtl';
+        title.append(item('strong', '', match.title), item('span', '', match.artist));
+        link.append(title, item('span', 'result-action', t('Open chord sheet on Unichord')));
+        return link;
+      });
+      el('results').replaceChildren(...buttons);
+      el('results').hidden = false;
+      status('Choose the matching song.', false, chartSearchLink(query));
+      return;
+    }
+
     const exact = matches.find(song => {
       const ct = simpleText(cleanTrackTitle(song.title));
       const a = simpleText(song.artist);
@@ -3513,23 +3724,12 @@ async function searchSongs(query, signal) {
         || `${ct} ${aNoThe}` === normalized
         || `${aNoThe} ${ct}` === normalized;
     });
-    if ((exact || matches.length === 1) && !published.length) {
+    if (exact || matches.length === 1) {
       await openChordMatch(exact || matches[0], query, signal);
       return;
     }
-    if (matches.length || published.length) {
-      const buttons = [...published, ...matches].map(match => {
-        if (match.url) {
-          const link = item('a', 'result', '');
-          link.href = match.url;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          const title = item('div', '', '');
-          title.dir = 'rtl';
-          title.append(item('strong', '', match.title), item('span', '', match.artist));
-          link.append(title, item('span', 'result-action', t('Open chord sheet on Unichord')));
-          return link;
-        }
+    if (matches.length) {
+      const buttons = matches.map(match => {
         const button = item('button', 'result', '');
         button.type = 'button';
         const line = item('div', '', '');
@@ -3547,7 +3747,7 @@ async function searchSongs(query, signal) {
       });
       el('results').replaceChildren(...buttons);
       el('results').hidden = false;
-      status('Choose the matching song.', false, hebrewQuery(query) ? chartSearchLink(query) : undefined);
+      status('Choose the matching song.');
       return;
     }
   } catch { if (signal.aborted) return; }
@@ -3557,24 +3757,36 @@ async function searchSongs(query, signal) {
 async function searchRecordings(query, signal, refine) {
   if (window.CHORDRIPPER_LOCAL) { await showChordFallback(query, null, signal); return; }
   const normalized = simpleText(query);
+  const isHebrew = hebrewQuery(query);
   const priorStatus = statusMessage;
   status(refine ? 'Checking chord changes against the recording.' : 'Looking up the song…', true);
   try {
-    const params = new URLSearchParams({ q: query, lang: hebrewQuery(query) ? 'he' : 'en' });
+    const params = new URLSearchParams({ q: query, lang: isHebrew ? 'he' : 'en' });
     const { videos } = await json('/api/search?' + params, { signal });
     if (signal.aborted) return;
     if (!videos.length) { if (refine) status(priorStatus); else await showChordFallback(query, null, signal); return; }
     const tokens = normalized.split(' ').filter(Boolean);
     const requestedAlt = /\b(?:cover|live|karaoke|remix)\b|קאבר|הופעה|קריוקי|רמיקס/u.test(normalized);
-    const goodMatches = videos.filter(video => {
+    const isAlternate = title => /\b(?:cover|live|karaoke|remix|lesson)\b|קאבר|הופעה|קריוקי|רמיקס|שיעור/u.test(title);
+    let goodMatches = videos.filter(video => {
       const title = simpleText(video.title);
       const byline = simpleText(video.artist || '');
       const available = new Set((title + ' ' + byline).split(' '));
       const matches = tokens.every(token => available.has(token));
-      const alternate = /\b(?:cover|live|karaoke|remix|lesson)\b|קאבר|הופעה|קריוקי|רמיקס|שיעור/u.test(title);
-      return matches && (requestedAlt || !alternate);
+      return matches && (requestedAlt || !isAlternate(title));
     });
-    const official = goodMatches.find(video => /\bofficial\b|קליפ רשמי|הערוץ הרשמי/u.test(simpleText(video.title + ' ' + (video.artist || ''))));
+    // For Hebrew queries where channel/title mixes Hebrew & English (e.g. "Idan Raichel"), allow strong partial token overlap
+    if (!goodMatches.length && isHebrew && tokens.length >= 2) {
+      const needed = Math.ceil(tokens.length * 0.6);
+      goodMatches = videos.filter(video => {
+        const title = simpleText(video.title);
+        const byline = simpleText(video.artist || '');
+        const available = new Set((title + ' ' + byline).split(' '));
+        const hits = tokens.filter(token => available.has(token)).length;
+        return hits >= needed && (requestedAlt || !isAlternate(title));
+      });
+    }
+    const official = goodMatches.find(video => /\bofficial\b|קליפ רשמי|אודיו רשמי|הערוץ הרשמי|רשמי/u.test(simpleText(video.title + ' ' + (video.artist || ''))));
     if (refine) {
       const topic = goodMatches.find(video => simpleText(video.title) === simpleText(refine.title) && simpleText(video.artist || '').replace(/ topic$/, '') === simpleText(refine.artist || ''));
       const version = topic || official;
@@ -3617,7 +3829,7 @@ async function searchRecordings(query, signal, refine) {
     });
     el('results').replaceChildren(...buttons);
     el('results').hidden = false;
-    status('Choose the version you want to play.');
+    status('Choose the version you want to play.', false, isHebrew ? chartSearchLink(query) : undefined);
   } catch {
     if (!signal.aborted) { if (refine) status(priorStatus); else await showChordFallback(query, null, signal); }
   }
@@ -3633,24 +3845,90 @@ async function pause(ms, signal) {
   });
 }
 
-async function loadAnalysis(video, kind, signal) {
+async function loadAnalysis(video, kind, signal, onProgress) {
   let entry = await json('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: video.id, kind }), signal });
   const deadline = Date.now() + 210000;
   while (!entry[kind] && Date.now() < deadline) {
     if (!entry.jobId) throw new Error('The service did not return a job.');
-    await pause(6000, signal);
+    if (onProgress && Number.isFinite(entry.progress)) onProgress(entry.progress);
+    await pause(2500, signal);
     entry = await json('/api/job/' + encodeURIComponent(entry.jobId) + '?v=' + encodeURIComponent(video.id), { signal });
   }
   if (!entry[kind]?.length) throw new Error(`No timed ${kind} found for this recording.`);
   return entry;
 }
 
+function cleanVideoTitle(raw) {
+  return String(raw || '')
+    .replace(/[([][^)\]]*(?:קליפ|אודיו|רשמי|הופעה|לייב|מילים|official|video|audio|lyrics?|hd|4k|live)[^)\]]*[)\]]/giu, '')
+    .replace(/\s*\|.*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function findRecordingLyrics(video, signal) {
+  const rawTitle = cleanVideoTitle(video.title || '');
+  const rawQuery = String(video.query || '').trim();
+  const isHebrew = hebrewQuery(rawTitle) || hebrewQuery(rawQuery);
+  const candidates = [];
+  const seen = new Set();
+  const addSearch = params => {
+    const key = params.toString();
+    if (key && !seen.has(key)) { seen.add(key); candidates.push(params); }
+  };
+
+  if (isHebrew) {
+    // Israeli songs on LRCLIB often have Hebrew trackName + English artistName (e.g. "אלוף העולם" / "Hanan Ben Ari"),
+    // so search by individual Hebrew title segments from "Artist - Title" as well as the full query.
+    const parts = rawTitle.split(/\s+[–—-]\s+/u).map(s => s.replace(/[A-Za-z0-9()[\]]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(s => hebrewQuery(s) && s.length >= 2);
+    for (const part of parts.slice(0, 2)) addSearch(new URLSearchParams({ track_name: part }));
+    if (rawQuery) addSearch(new URLSearchParams({ q: rawQuery }));
+  } else {
+    const parts = rawTitle.split(/\s+[–—-]\s+/u).map(s => cleanTrackTitle(s)).filter(Boolean);
+    if (parts.length >= 2) addSearch(new URLSearchParams({ track_name: parts[1], artist_name: parts[0] }));
+    if (rawQuery) addSearch(new URLSearchParams({ q: rawQuery }));
+  }
+  if (!candidates.length) return null;
+
+  const settled = await Promise.allSettled(candidates.slice(0, 3).map(p => lookupLyrics(p, signal)));
+  if (signal.aborted) return null;
+  const rows = settled.flatMap(r => r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : [])
+    .filter(tr => !tr.instrumental && (tr.syncedLyrics?.trim() || tr.plainLyrics?.trim()));
+  if (!rows.length) return null;
+
+  const contextText = simpleText(`${rawTitle} ${video.artist || ''} ${rawQuery}`);
+  const contextTokens = new Set(contextText.split(' ').filter(Boolean));
+  const scored = rows.map(tr => {
+    const tn = simpleText(cleanTrackTitle(tr.trackName || ''));
+    const an = simpleText(tr.artistName || '');
+    const tWords = tn.split(' ').filter(Boolean);
+    const aWords = an.split(' ').filter(Boolean);
+    if (!tWords.length) return { tr, score: 0 };
+    const titleHits = tWords.filter(w => contextTokens.has(w)).length;
+    const titleRatio = titleHits / tWords.length;
+    if (titleRatio < 0.75) return { tr, score: 0 };
+    let score = titleRatio * 100 + (tr.syncedLyrics?.trim() ? 60 : 0);
+    if (aWords.length && aWords.some(w => w.length >= 3 && contextTokens.has(w))) score += 45;
+    return { tr, score };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+  return scored[0]?.tr || null;
+}
+
 async function analyze(video, signal) {
   const cached = cachedSongs.get(video.id);
   if (cached) { selectSong(cached); status(); return; }
+  const isHebrew = hebrewQuery(video.title || '') || hebrewQuery(video.query || '');
   status('Analyzing the recording for chords…', true);
+  // Start LRCLIB lyrics lookup in parallel so we don't wait for a second slow transcription job
+  const lyricsPromise = findRecordingLyrics(video, signal).catch(() => null);
   try {
-    const harmony = await loadAnalysis(video, 'chords', signal);
+    const harmony = await loadAnalysis(video, 'chords', signal, pct => {
+      if (pct > 0) {
+        const baseMsg = t('Analyzing the recording for chords…');
+        status(`${baseMsg} (${pct}%)`, true);
+      }
+    });
     if (signal.aborted) return;
     const lyrics = harmony.lyrics || [];
     const barSections = sectionsFromEvents(harmony.chords);
@@ -3665,6 +3943,27 @@ async function analyze(video, signal) {
     };
     selectSong(song);
     if (!lyrics.length) {
+      const lrcTrack = await lyricsPromise;
+      if (signal.aborted) return;
+      const timed = lrcTrack?.syncedLyrics?.trim() ? parseLrc(lrcTrack.syncedLyrics, lrcTrack.duration) : [];
+      if (timed.length) {
+        selectedCatalog = lrcTrack;
+        song.sections = alignSongLyrics(timed, harmony.chords);
+        song.chartNote = 'Lyrics synced with detected chords';
+        renderChart();
+        cachedSongs.set(video.id, song);
+        status();
+        return;
+      }
+      if (isHebrew && lrcTrack?.plainLyrics?.trim()) {
+        selectedCatalog = lrcTrack;
+        song.sections = practiceSheet(lrcTrack.plainLyrics.trim(), barSections);
+        song.chartNote = 'Estimated chord placement';
+        renderChart();
+        cachedSongs.set(video.id, song);
+        status();
+        return;
+      }
       status('Finding words for this recording.', true);
       try {
         const result = await loadAnalysis(video, 'lyrics', signal);
