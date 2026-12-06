@@ -794,6 +794,7 @@ button.shape.strumming {
       <div class="chartbody" id="sheet" tabindex="0" aria-label="Scrollable guitar chord chart"></div>
 
       <div class="notice" id="catalogCredit" hidden>
+        <a href="https://huggingface.co/datasets/jammai/chords_and_lyrics" target="_blank" rel="noopener noreferrer" data-label="Chords & lyrics dataset">Chords &amp; lyrics dataset</a> ·
         <a href="https://huggingface.co/datasets/ailsntua/Chordonomicon" target="_blank" rel="noopener noreferrer">Chordonomicon</a> ·
         <a href="https://huggingface.co/datasets/GildasLeDrogoff/spotify-huge-track-analysis-dataset" target="_blank" rel="noopener noreferrer" data-label="Track metadata">Track metadata</a> ·
         <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
@@ -1265,13 +1266,16 @@ window.songSheets = (() => {
 'use strict';
 
 globalThis.chordCatalog = (() => {
-  const { normalizeSymbol, isValidChord, displayNote } = window.chordTheory;
+  const { note, normalizeSymbol, isValidChord, displayNote, estimateKey } = window.chordTheory;
   const api = 'https://songsearch.chords.wbou.dev';
   const datasets = 'https://datasets-server.huggingface.co';
+  const alignedDataset = 'jammai/chords_and_lyrics';
   const metadata = 'GildasLeDrogoff/spotify-huge-track-analysis-dataset';
   const harmony = 'ailsntua/Chordonomicon';
   const idPattern = /^[\w-]{1,80}$/;
   const spotifyId = /^[A-Za-z0-9]{22}$/;
+  const harteInterval = { '1': 0, b2: 1, '2': 2, '#2': 3, b3: 3, '3': 4, '4': 5, '#4': 6, b5: 6, '5': 7, '#5': 8, b6: 8, '6': 9, bb7: 9, b7: 10, '7': 11, '9': 2 };
+  const sectionHeaderRe = /^(?:\[?\s*(intro|outro|verse|chorus|pre-?chorus|post-?chorus|bridge|solo|refrain|instrumental|interlude|hook|coda|tag|ending)(?:\s+\d+)?\s*:?\s*\]?)$/i;
 
   const hebrewSheets = [
     ['אוהבת', 'גידי גוב', 'אוהבת-גידי-גוב'],
@@ -1292,7 +1296,7 @@ globalThis.chordCatalog = (() => {
   ].map(([title, artist, slug]) => ({ title, artist, url: 'https://unichord.co.il/shirim/' + encodeURIComponent(slug) + '/' }));
 
   const sectionNames = {
-    intro: 'Intro', verse: 'Verse', chorus: 'Chorus', prechorus: 'Pre-chorus',
+    intro: 'Intro', verse: 'Verse', chorus: 'Chorus', prechorus: 'Pre-chorus', postchorus: 'Chorus',
     bridge: 'Bridge', outro: 'Outro', solo: 'Solo', refrain: 'Refrain',
     instrumental: 'Instrumental', interlude: 'Interlude'
   };
@@ -1309,9 +1313,226 @@ globalThis.chordCatalog = (() => {
 
   function cleanTrackTitle(title) {
     return String(title || '')
-      .replace(/\s*-\s*(?:\d{4}\s+)?(?:remaster(?:ed)?|live|acoustic|radio edit|single version|album version|original mix|mono|stereo|demo|deluxe)\b.*$/i, '')
-      .replace(/\s*[([][^)\]]*\b(?:remaster(?:ed)?|live|acoustic|radio edit|single version|feat\.?|ft\.?|official|hd)\b[^)\]]*[)\]]/gi, '')
+      .replace(/\s*-\s*(?:\d{4}\s+)?(?:remaster(?:ed)?|live|acoustic|radio edit|single version|album version|original mix|mono|stereo|demo|deluxe|mix)\b.*$/i, '')
+      .replace(/\s*[([][^)\]]*\b(?:remaster(?:ed)?|live|acoustic|radio edit|single version|feat\.?|ft\.?|official|hd|mix)\b[^)\]]*[)\]]/gi, '')
       .trim() || String(title || '').trim();
+  }
+
+  function titleCase(str) {
+    return String(str || '').replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function smartTitleCase(str) {
+    const minor = new Set(['a', 'an', 'the', 'and', 'but', 'or', 'for', 'nor', 'on', 'at', 'to', 'by', 'of', 'in']);
+    return String(str || '').toLowerCase().split(/\s+/)
+      .map((w, i) => (i > 0 && minor.has(w)) ? w : w.replace(/^[a-z]/, c => c.toUpperCase()))
+      .join(' ');
+  }
+
+  function sqlEscape(str) {
+    return String(str || '').replace(/'/g, "''");
+  }
+
+  function parseHarteChord(raw) {
+    let s = String(raw || '').trim();
+    if (!s || s === 'N' || s === 'X') return '';
+    let bassPart = '';
+    const slashIdx = s.indexOf('/');
+    if (slashIdx >= 0) {
+      bassPart = s.slice(slashIdx + 1).trim();
+      s = s.slice(0, slashIdx).trim();
+    }
+    const colonIdx = s.indexOf(':');
+    const rootRaw = (colonIdx >= 0 ? s.slice(0, colonIdx) : s).trim();
+    const qualRaw = (colonIdx >= 0 ? s.slice(colonIdx + 1) : '').trim();
+    if (!/^[A-G][#b]?$/.test(rootRaw)) return '';
+    const rootPitch = note(rootRaw);
+    const q = qualRaw
+      .replace(/^\(\*3,\*5\)$|^\(5\)$|^\(\*3\)$/, '5')
+      .replace(/^\(2,5\)$/, 'sus2')
+      .replace(/^\(4,5\)$/, 'sus4')
+      .replace(/^maj\(9\)$|^maj\(2\)$/, 'add9')
+      .replace(/^min\(9\)$/, 'madd9')
+      .replace(/^maj6$/, '6')
+      .replace(/^min6$/, 'm6')
+      .replace(/^minmaj7$/, 'mMaj7')
+      .replace(/^hdim7$/, 'm7b5')
+      .replace(/^min/, 'm')
+      .replace(/^maj$/, '')
+      .replace(/\(.*\)$/, '');
+    let bass = '';
+    if (bassPart) {
+      if (/^[A-G][#b]?$/.test(bassPart)) {
+        bass = '/' + bassPart;
+      } else if (harteInterval[bassPart] !== undefined) {
+        const bp = (rootPitch + harteInterval[bassPart]) % 12;
+        if (bp !== rootPitch) {
+          const spelling = rootRaw.includes('b') ? 'flat' : rootRaw.includes('#') ? 'sharp' : 'guitar';
+          bass = '/' + displayNote(bp, spelling);
+        }
+      }
+    }
+    const out = rootRaw + q + bass;
+    return isValidChord(out) ? out : (isValidChord(rootRaw + q) ? rootRaw + q : '');
+  }
+
+  function parsePythonDict(str) {
+    const out = new Map();
+    const text = String(str || '');
+    let i = 0, n = text.length;
+    const skipWs = () => { while (i < n && /[\s,{]/.test(text[i])) i++; };
+    const readStr = () => {
+      const quote = text[i++];
+      let res = '';
+      while (i < n && text[i] !== quote) {
+        if (text[i] === '\\' && i + 1 < n) {
+          const ch = text[++i];
+          res += ch === 'n' ? '\n' : ch === 't' ? ' ' : ch === 'r' ? '' : ch;
+          i++;
+        } else {
+          res += text[i++];
+        }
+      }
+      if (text[i] === quote) i++;
+      return res;
+    };
+    while (i < n) {
+      skipWs();
+      if (i >= n || text[i] === '}') break;
+      let keyStr = '';
+      while (i < n && /\d/.test(text[i])) keyStr += text[i++];
+      if (!keyStr) { i++; continue; }
+      const key = Number(keyStr);
+      while (i < n && /[\s:]/.test(text[i])) i++;
+      if (text[i] === '[') {
+        i++;
+        const arr = [];
+        while (i < n && text[i] !== ']') {
+          while (i < n && /[\s,]/.test(text[i])) i++;
+          if (text[i] === "'" || text[i] === '"') arr.push(readStr());
+          else if (text[i] !== ']') i++;
+        }
+        if (text[i] === ']') i++;
+        out.set(key, arr);
+      } else if (text[i] === "'" || text[i] === '"') {
+        out.set(key, readStr());
+      } else {
+        while (i < n && text[i] !== ',' && text[i] !== '}') i++;
+      }
+    }
+    return out;
+  }
+
+  function distributeChordsOnLine(chords, lyricText) {
+    const clean = lyricText.replace(/\s+/g, ' ').trim();
+    if (!chords.length) return [{ text: clean }];
+    const words = [...clean.matchAll(/\S+/gu)];
+    if (!words.length) return chords.map(chord => ({ chord, text: '' }));
+    const marks = new Map();
+    chords.forEach((chord, idx) => {
+      const wordIdx = chords.length === 1
+        ? 0
+        : Math.min(words.length - 1, Math.floor(idx * words.length / chords.length));
+      const offset = words[wordIdx].index;
+      marks.set(offset, [...(marks.get(offset) || []), chord]);
+    });
+    const positions = [...marks.keys()].sort((a, b) => a - b);
+    const tokens = [];
+    if (positions[0] > 0) tokens.push({ text: clean.slice(0, positions[0]) });
+    positions.forEach((offset, idx) => {
+      const stack = marks.get(offset);
+      const nextOffset = positions[idx + 1] ?? clean.length;
+      stack.forEach((chord, ci) => {
+        tokens.push({ chord, text: ci === stack.length - 1 ? clean.slice(offset, nextOffset) : '' });
+      });
+    });
+    return tokens;
+  }
+
+  function buildAlignedRecord(row) {
+    const cMap = parsePythonDict(row.verse_to_harte_chords);
+    const lMap = parsePythonDict(row.verse_to_lyrics);
+    const indices = [...new Set([...cMap.keys(), ...lMap.keys()])].sort((a, b) => a - b);
+    let preferredCapo = 0;
+    const lyricSections = [];
+    const barSections = [];
+    let currentLabel = '';
+    let currentLines = [];
+    let currentBars = [];
+    const allChords = [];
+
+    const flush = () => {
+      if (currentLines.length) {
+        lyricSections.push(currentLabel ? { label: currentLabel, lines: currentLines } : { lines: currentLines });
+      }
+      if (currentBars.length) {
+        barSections.push({ label: currentLabel || (barSections.length ? 'Progression' : 'Intro'), bars: currentBars });
+      }
+      currentLines = [];
+      currentBars = [];
+    };
+
+    const consumed = new Set();
+    for (let pos = 0; pos < indices.length; pos++) {
+      const lineNo = indices[pos];
+      if (consumed.has(lineNo)) continue;
+
+      if (lMap.has(lineNo) && !cMap.has(lineNo)) {
+        const rawText = String(lMap.get(lineNo) || '').trim();
+        if (!rawText) continue;
+        // Detect capo instructions in early metadata lines
+        if (lineNo <= 8) {
+          const capoMatch = /\bcapo(?:\s+on)?(?:\s+fret)?\s*[:#-]?\s*(\d{1,2})(?:st|nd|rd|th)?(?:\s+fret)?\b/i.exec(rawText);
+          if (capoMatch) {
+            const fret = Number(capoMatch[1]);
+            if (fret >= 1 && fret <= 7) preferredCapo = fret;
+            if (rawText.length < 48) continue;
+          }
+          if (/^(?:tuning|standard tuning|key|chords used|strumming)\b/i.test(rawText) && rawText.length < 60) continue;
+        }
+        if (sectionHeaderRe.test(rawText)) {
+          flush();
+          currentLabel = sectionLabel(rawText.replace(/:$/, ''));
+          continue;
+        }
+        currentLines.push([{ text: rawText.replace(/\s+/g, ' ') }]);
+        continue;
+      }
+
+      if (cMap.has(lineNo)) {
+        const chords = (cMap.get(lineNo) || []).map(parseHarteChord).filter(Boolean);
+        if (!chords.length) continue;
+        allChords.push(...chords);
+        currentBars.push(...chords);
+
+        // Pair with the immediately following lyric line (at lineNo+1 or lineNo+2 if lineNo+1 is blank)
+        let lyricIdx = null;
+        for (const candidate of [lineNo + 1, lineNo + 2]) {
+          if (cMap.has(candidate)) break;
+          if (lMap.has(candidate)) {
+            const txt = String(lMap.get(candidate) || '').trim();
+            if (!txt) continue;
+            if (!sectionHeaderRe.test(txt)) lyricIdx = candidate;
+            break;
+          }
+        }
+        if (lyricIdx !== null) {
+          consumed.add(lyricIdx);
+          currentLines.push(distributeChordsOnLine(chords, lMap.get(lyricIdx)));
+        } else {
+          currentLines.push(chords.map(chord => ({ chord, text: '' })));
+        }
+      }
+    }
+    flush();
+
+    if (!allChords.length) return null;
+    return {
+      lyricSections,
+      barSections,
+      preferredCapo,
+      key: estimateKey(allChords)
+    };
   }
 
   function labelOf(value) {
@@ -1405,11 +1626,13 @@ globalThis.chordCatalog = (() => {
   }
 
   function matchScore(query, song) {
-    const terms = searchKey(query).split(' ').filter(Boolean);
+    const qNorm = searchKey(query);
+    const terms = qNorm.split(' ').filter(Boolean);
     if (!terms.length) return 0;
     const title = searchKey(song.title);
     const cleanTitle = searchKey(cleanTrackTitle(song.title));
     const artist = searchKey(song.artist);
+    const artistNoThe = artist.replace(/^the /, '');
     const titleWords = title.split(' ').filter(Boolean);
     const artistWords = artist.split(' ').filter(Boolean);
     const allWords = [...titleWords, ...artistWords];
@@ -1424,10 +1647,16 @@ globalThis.chordCatalog = (() => {
     const titleHit = titleWords.some(word => terms.some(term => word === term || (term.length >= 3 && word.startsWith(term))));
     const artistHit = artistWords.some(word => terms.some(term => word === term || (term.length >= 3 && word.startsWith(term))));
     let score = exactAll ? 100 : 60;
-    if (titleHit) score += 40;
-    if (artistHit) score += 20;
-    if (cleanTitle === searchKey(query) || `${cleanTitle} ${artist}` === searchKey(query) || `${artist} ${cleanTitle}` === searchKey(query)) score += 60;
-    if (/\b(?:live|karaoke|instrumental|tribute|cover)\b/i.test(song.title) && !/\b(?:live|karaoke|instrumental|cover)\b/i.test(query)) score -= 25;
+    if (titleHit) score += 45;
+    if (artistHit) score += 30;
+    if (
+      cleanTitle === qNorm
+      || `${cleanTitle} ${artist}` === qNorm
+      || `${artist} ${cleanTitle}` === qNorm
+      || `${cleanTitle} ${artistNoThe}` === qNorm
+      || `${artistNoThe} ${cleanTitle}` === qNorm
+    ) score += 80;
+    if (/\b(?:live|karaoke|instrumental|tribute|cover|ver\.?\s*2)\b/i.test(song.title) && !/\b(?:live|karaoke|instrumental|cover)\b/i.test(query)) score -= 25;
     return score;
   }
 
@@ -1452,8 +1681,144 @@ globalThis.chordCatalog = (() => {
       .slice(0, 8);
   }
 
+  async function findAlignedCharts(query, { base, signal }) {
+    const origin = base === '/catalog' ? '/catalog/datasets' : datasets;
+    const lrcEndpoint = base === '/catalog' ? '/api/lyrics' : 'https://lrclib.net/api/search';
+    const qNorm = searchKey(query);
+    const qTokens = qNorm.split(' ').filter(Boolean);
+    if (!qTokens.length) return { matches: [], artistRequested: false };
+
+    let lrcRows = [];
+    try {
+      lrcRows = await request(`${lrcEndpoint}?` + new URLSearchParams({ q: query }), signal, 5000);
+    } catch { signal?.throwIfAborted(); }
+
+    const directTitles = new Set();
+    for (const v of [query.trim(), titleCase(query.trim()), smartTitleCase(query.trim())]) {
+      if (v && v.length <= 75) directTitles.add(v);
+    }
+
+    const lrcTitles = new Set();
+    const artistCandidates = new Set();
+    const lrcByArtist = new Map();
+
+    for (const r of (Array.isArray(lrcRows) ? lrcRows : []).slice(0, 15)) {
+      if (!r?.trackName) continue;
+      let tn = cleanTrackTitle(r.trackName);
+      const rawArtist = String(r.artistName || '').trim();
+      const primaryArtist = rawArtist.split(/[\/,;]| feat\.? | ft\.? | & /i)[0].trim();
+      // Strip "Artist - Title" prefix when present in LRCLIB trackName
+      const dashIdx = tn.indexOf(' - ');
+      if (dashIdx > 0 && primaryArtist && searchKey(tn.slice(0, dashIdx)).includes(searchKey(primaryArtist).replace(/^the /, ''))) {
+        tn = tn.slice(dashIdx + 3).trim();
+      }
+      if (tn.includes(' ; ')) tn = tn.split(' ; ')[0].trim();
+      for (const v of [tn, titleCase(tn), smartTitleCase(tn)]) {
+        if (v && v.length <= 75) lrcTitles.add(v);
+      }
+      if (primaryArtist) {
+        const titleWordSet = new Set(searchKey(tn).split(' ').filter(Boolean));
+        const nonTitleQueryTokens = qTokens.filter(tok => tok.length >= 3 && !titleWordSet.has(tok));
+        const aWords = searchKey(primaryArtist).split(' ').filter(w => w && w !== 'the');
+        if (nonTitleQueryTokens.length && aWords.some(tok => nonTitleQueryTokens.includes(tok))) {
+          artistCandidates.add(primaryArtist);
+          if (!/^the /i.test(primaryArtist)) artistCandidates.add('The ' + primaryArtist);
+          else artistCandidates.add(primaryArtist.slice(4));
+        }
+        if (!lrcByArtist.has(searchKey(primaryArtist))) lrcByArtist.set(searchKey(primaryArtist), r);
+      }
+    }
+
+    // Reserve slots for direct query variants AND top LRCLIB canonical titles so single-word titles like "Hallelujah" never get pushed out
+    const titleList = [...new Set([...[...directTitles].slice(0, 2), ...[...lrcTitles].slice(0, 6)])].slice(0, 7);
+    const artistList = [...artistCandidates].slice(0, 4);
+    const artistRequested = artistList.length > 0;
+
+    let rows = [];
+    const pureArtistQuery = artistList.some(a => {
+      const aNorm = searchKey(a);
+      return aNorm === qNorm || aNorm.replace(/^the /, '') === qNorm;
+    });
+
+    // 1) If the entire query is an artist name (e.g. "Oasis", "Radiohead"), query by artist_name first!
+    if (pureArtistQuery) {
+      const aExpr = artistList.map(a => `"artist_name"='${sqlEscape(a)}'`).join(' OR ');
+      try {
+        const d = await request(datasetURL(origin, 'filter', alignedDataset, { where: aExpr, length: '20' }), signal, 8000);
+        rows = (d.rows || []).map(x => x.row);
+      } catch { signal?.throwIfAborted(); }
+    }
+
+    // 2) Exact (title AND artist) filter when user mentioned both song and artist
+    if (!rows.length && artistRequested && titleList.length) {
+      const tExpr = '(' + titleList.map(t => `"song_name"='${sqlEscape(t)}'`).join(' OR ') + ')';
+      const aExpr = '(' + artistList.map(a => `"artist_name"='${sqlEscape(a)}'`).join(' OR ') + ')';
+      try {
+        const d = await request(datasetURL(origin, 'filter', alignedDataset, { where: `${tExpr} AND ${aExpr}`, length: '15' }), signal, 8000);
+        rows = (d.rows || []).map(x => x.row);
+      } catch { signal?.throwIfAborted(); }
+    }
+
+    // 3) Title-only filter (handles title-only queries like "hotel california" or artist spelling mismatches)
+    if (!rows.length && titleList.length) {
+      const tExpr = titleList.map(t => `"song_name"='${sqlEscape(t)}'`).join(' OR ');
+      try {
+        const d = await request(datasetURL(origin, 'filter', alignedDataset, { where: tExpr, length: '40' }), signal, 8000);
+        rows = (d.rows || []).map(x => x.row);
+      } catch { signal?.throwIfAborted(); }
+    }
+
+    // 4) Artist-only fallback (handles artist names LRCLIB didn't resolve cleanly)
+    if (!rows.length) {
+      const aNames = [...new Set([...artistList, titleCase(query.trim()), 'The ' + titleCase(query.trim())])].slice(0, 4);
+      const aExpr = aNames.map(a => `"artist_name"='${sqlEscape(a)}'`).join(' OR ');
+      try {
+        const d = await request(datasetURL(origin, 'filter', alignedDataset, { where: aExpr, length: '16' }), signal, 8000);
+        rows = (d.rows || []).map(x => x.row);
+      } catch { signal?.throwIfAborted(); }
+    }
+
+    const unique = new Set();
+    const scored = [];
+    for (const row of rows) {
+      if (!row?.song_name || !row?.verse_to_harte_chords) continue;
+      const built = buildAlignedRecord(row);
+      if (!built) continue;
+      const dedupeKey = searchKey(`${cleanTrackTitle(row.song_name)} ${row.artist_name || ''}`);
+      if (unique.has(dedupeKey)) continue;
+      unique.add(dedupeKey);
+
+      const titleNorm = searchKey(row.song_name);
+      const artistNorm = searchKey(row.artist_name || '');
+      const artistNoThe = artistNorm.replace(/^the /, '');
+      const words = new Set(`${titleNorm} ${artistNorm}`.split(' '));
+      let score = qTokens.filter(tok => words.has(tok)).length * 30;
+      if (titleNorm === qNorm) score += 120;
+      if (`${titleNorm} ${artistNorm}` === qNorm || `${artistNorm} ${titleNorm}` === qNorm || `${titleNorm} ${artistNoThe}` === qNorm || `${artistNoThe} ${titleNorm}` === qNorm) score += 180;
+      if (artistRequested && artistList.some(a => searchKey(a) === artistNorm)) score += 95;
+      if (/\(ver\.?\s*\d+\)|live|acoustic/i.test(row.song_name) && !/live|acoustic/i.test(query)) score -= 20;
+
+      scored.push({
+        id: 'aligned-' + dedupeKey.replace(/\s+/g, '-').slice(0, 50),
+        title: row.song_name,
+        artist: row.artist_name || '',
+        key: built.key,
+        preferredCapo: built.preferredCapo,
+        record: built.barSections,
+        lyricSections: built.lyricSections,
+        barSections: built.barSections,
+        sourceDataset: 'chords_and_lyrics',
+        lrcTrack: lrcByArtist.get(artistNorm) || null,
+        _score: score,
+        _artistMatched: artistRequested && artistList.some(a => searchKey(a) === artistNorm)
+      });
+    }
+    scored.sort((a, b) => b._score - a._score);
+    return { matches: scored.slice(0, 10), artistRequested };
+  }
+
   async function find(query, { base = api, signal } = {}) {
-    // Only call primary wbou API when proxied via local server (/catalog) to avoid browser CORS errors
+    // Server mode: try proxied wbou API first
     if (base === '/catalog') {
       try {
         const results = primaryResults(await request(`${base}/api/search?` + new URLSearchParams({ q: query, limit: '8' }), signal, 6500));
@@ -1461,7 +1826,30 @@ globalThis.chordCatalog = (() => {
         if (matched.length) return matched;
       } catch { signal?.throwIfAborted(); }
     }
-    return findDatasetCharts(query, { base, signal });
+
+    // Fast primary catalog: jammai/chords_and_lyrics (135k+ aligned chords & lyrics sheets, ~500ms)
+    let aligned = { matches: [], artistRequested: false };
+    if (!/\p{Script=Hebrew}/u.test(query)) {
+      try {
+        aligned = await findAlignedCharts(query, { base, signal });
+      } catch { signal?.throwIfAborted(); }
+    }
+
+    // If we found an exact artist match (or title-only matches), return immediately!
+    if (aligned.matches.length && (!aligned.artistRequested || aligned.matches.some(m => m._artistMatched))) {
+      return aligned.matches;
+    }
+
+    // Fallback (or supplement when artist wasn't in aligned dataset): Chordonomicon via Spotify track search
+    try {
+      const chordonomicon = await findDatasetCharts(query, { base, signal });
+      if (chordonomicon.length) {
+        const seen = new Set(chordonomicon.map(s => searchKey(`${cleanTrackTitle(s.title)} ${s.artist}`)));
+        return [...chordonomicon, ...aligned.matches.filter(m => !seen.has(searchKey(`${cleanTrackTitle(m.title)} ${m.artist}`)))].slice(0, 10);
+      }
+    } catch { signal?.throwIfAborted(); }
+
+    return aligned.matches;
   }
 
   async function findDatasetCharts(query, { base, signal }) {
@@ -1496,7 +1884,7 @@ globalThis.chordCatalog = (() => {
       const key = searchKey(`${cleanTrackTitle(song.title)} ${song.artist}`);
       if (unique.has(key) || !byId.has(song.id)) return [];
       unique.add(key);
-      return [{ ...song, record: byId.get(song.id) }];
+      return [{ ...song, record: byId.get(song.id), sourceDataset: 'chordonomicon' }];
     }).slice(0, 8);
   }
 
@@ -1518,7 +1906,7 @@ globalThis.chordCatalog = (() => {
     } catch { signal?.throwIfAborted(); return fallback; }
   }
 
-  return { find, chart, searchKey, cleanTrackTitle, normalizeSong, publishedHebrew };
+  return { find, chart, searchKey, cleanTrackTitle, normalizeSong, publishedHebrew, parseHarteChord, parsePythonDict };
 })();
 </script>
 
@@ -1933,7 +2321,9 @@ const hebrew = {
   'Reset capo': 'איפוס קאפו',
   'Transpose down': 'טרנספוזיציה למטה',
   'Transpose up': 'טרנספוזיציה למעלה',
-  'Reset transpose': 'איפוס טרנספוזיציה'
+  'Reset transpose': 'איפוס טרנספוזיציה',
+  'Aligned chord & lyric sheet': 'דף אקורדים ומילים מתואם',
+  'Chords & lyrics dataset': 'מאגר אקורדים ומילים'
 };
 
 function initialLanguage() {
@@ -3047,8 +3437,27 @@ async function addCatalogLyrics(song, signal) {
 }
 
 async function openChordMatch(match, query, signal) {
+  selectedCatalog = match.lrcTrack || null;
+  // Fast path: aligned chord & lyric sheet already includes chords, lyrics, sections, and capo!
+  if (match.lyricSections?.length) {
+    const song = {
+      title: match.title,
+      artist: match.artist,
+      key: match.key,
+      bpm: match.bpm,
+      duration: match.duration,
+      preferredCapo: match.preferredCapo || 0,
+      sections: match.lyricSections,
+      barSections: match.barSections || match.record,
+      catalog: true,
+      chartNote: 'Aligned chord & lyric sheet'
+    };
+    selectSong(song);
+    status();
+    return;
+  }
+
   status('Loading chord chart…', true);
-  selectedCatalog = null;
   try {
     const sections = await loadCatalogChords(match, catalogOptions(signal));
     if (signal.aborted) return;
@@ -3098,7 +3507,11 @@ async function searchSongs(query, signal) {
     const exact = matches.find(song => {
       const ct = simpleText(cleanTrackTitle(song.title));
       const a = simpleText(song.artist);
-      return `${ct} ${a}` === normalized || `${a} ${ct}` === normalized;
+      const aNoThe = a.replace(/^the /, '');
+      return `${ct} ${a}` === normalized
+        || `${a} ${ct}` === normalized
+        || `${ct} ${aNoThe}` === normalized
+        || `${aNoThe} ${ct}` === normalized;
     });
     if ((exact || matches.length === 1) && !published.length) {
       await openChordMatch(exact || matches[0], query, signal);
@@ -3121,7 +3534,12 @@ async function searchSongs(query, signal) {
         button.type = 'button';
         const line = item('div', '', '');
         line.dir = 'auto';
-        const metaBits = [match.artist, match.key && (language === 'he' ? `סולם ${match.key}` : `Key of ${match.key}`), match.bpm && `${match.bpm} BPM`].filter(Boolean);
+        const metaBits = [
+          match.artist,
+          match.key && (language === 'he' ? `סולם ${match.key}` : `Key of ${match.key}`),
+          match.preferredCapo && (language === 'he' ? `קאפו ${match.preferredCapo}` : `Capo ${match.preferredCapo}`),
+          match.bpm && `${match.bpm} BPM`
+        ].filter(Boolean);
         line.append(item('strong', '', match.title), item('span', '', metaBits.join(' · ')));
         button.append(line, item('span', 'result-action', t('Show chords')));
         button.addEventListener('click', () => { hideResults(); openChordMatch(match, query, begin()); });
