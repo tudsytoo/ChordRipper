@@ -1362,7 +1362,119 @@ window.songSheets = (() => {
     };
   }
 
-  return { chartFromText, parseUnichordChart, parseLrc, alignSongLyrics, practiceSheet };
+  function mergeRtlChordOverLyric(chordLine, lyricLine) {
+    const chords = [];
+    for (const m of chordLine.matchAll(/(\S+)/g)) {
+      const clean = m[1].replace(/^[([*]+|[)\]*,;.]+$/g, '');
+      if (isValidChord(clean)) chords.push({ col: m.index, chord: normalizeSymbol(clean) });
+    }
+    if (!chords.length) return [{ text: lyricLine }];
+    const maxLen = Math.max(chordLine.length, lyricLine.length, 1);
+    const marks = new Map();
+    // In LTR monospace editors (Ultimate Guitar), Hebrew text is rendered right-to-left:
+    // the start of the Hebrew sentence sits on the right (higher column) and the end on the left (col 0).
+    for (const { col, chord } of chords) {
+      let pos = Math.max(0, Math.min(lyricLine.length - 1, Math.round((1 - col / maxLen) * lyricLine.length)));
+      if (pos < lyricLine.length && /\s/.test(lyricLine[pos])) {
+        const nextWord = lyricLine.slice(pos).search(/\S/);
+        if (nextWord > 0 && nextWord <= 4) pos += nextWord;
+      }
+      marks.set(pos, [...(marks.get(pos) || []), chord]);
+    }
+    const positions = [...marks.keys()].sort((a, b) => a - b);
+    const pieces = [];
+    if (positions[0] > 0) pieces.push({ text: lyricLine.slice(0, positions[0]) });
+    positions.forEach((pos, idx) => {
+      const stack = marks.get(pos);
+      const nextPos = positions[idx + 1] ?? lyricLine.length;
+      stack.forEach((chord, ci) => {
+        pieces.push({ chord, text: ci === stack.length - 1 ? lyricLine.slice(pos, nextPos) : '' });
+      });
+    });
+    return pieces;
+  }
+
+  function parseUltimateGuitarChart(content) {
+    const cleaned = String(content || '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/\[\/?tab\]/gi, '')
+      .replace(/\[ch\]([^[\]]+?)\[\/ch\]/gi, '$1');
+    const rawBlocks = cleaned.trim().split(/\n\s*\n/).filter(Boolean);
+    const sections = [];
+    const barSections = [];
+    const allChords = [];
+    let pendingLabel = '';
+
+    const pushSection = (label, lines, bars) => {
+      if (lines.length) sections.push(label ? { label, lines } : { lines });
+      if (bars.length) barSections.push({ label: label || (barSections.length ? 'Progression' : 'Intro'), bars });
+    };
+
+    for (const block of rawBlocks) {
+      const rawLines = block.split('\n').filter(l => l.trim().length > 0);
+      if (!rawLines.length) continue;
+      let startIdx = 0;
+      let label = pendingLabel;
+      pendingLabel = '';
+
+      if (headerPattern.test(rawLines[0].trim())) {
+        label = rawLines[0].trim().replace(/^\[|\]$/g, '').replace(/:$/, '').trim();
+        startIdx = 1;
+        if (startIdx >= rawLines.length) {
+          pendingLabel = label;
+          continue;
+        }
+      }
+
+      let lines = [];
+      let bars = [];
+      for (let i = startIdx; i < rawLines.length; i++) {
+        const current = rawLines[i];
+        if (headerPattern.test(current.trim())) {
+          pushSection(label, lines, bars);
+          lines = [];
+          bars = [];
+          label = current.trim().replace(/^\[|\]$/g, '').replace(/:$/, '').trim();
+          continue;
+        }
+        let parsed;
+        if (isChordOnlyLine(current)) {
+          const next = rawLines[i + 1];
+          if (next && !isChordOnlyLine(next) && !headerPattern.test(next.trim())) {
+            parsed = /\p{Script=Hebrew}|\p{Script=Arabic}/u.test(next)
+              ? mergeRtlChordOverLyric(current, next.trim())
+              : mergeChordOverLyric(current, next);
+            i++;
+          } else {
+            parsed = [...current.matchAll(/(\S+)/g)]
+              .map(m => m[1].replace(/^[([*]+|[)\]*,;.]+$/g, ''))
+              .filter(isValidChord)
+              .map(c => ({ chord: normalizeSymbol(c), text: '' }));
+          }
+        } else {
+          parsed = parseInlineLine(current.trim());
+        }
+        if (parsed.length) {
+          lines.push(parsed);
+          for (const piece of parsed) {
+            if (piece.chord) {
+              bars.push(piece.chord);
+              allChords.push(piece.chord);
+            }
+          }
+        }
+      }
+      pushSection(label, lines, bars);
+    }
+
+    return {
+      sections,
+      barSections,
+      key: window.chordTheory.estimateKey(allChords)
+    };
+  }
+
+  return { chartFromText, parseUnichordChart, parseUltimateGuitarChart, parseLrc, alignSongLyrics, practiceSheet };
 })();
 </script>
 
@@ -1775,16 +1887,33 @@ globalThis.chordCatalog = (() => {
 
   async function publishedHebrew(query, { base, signal } = {}) {
     if (!/\p{Script=Hebrew}/u.test(query)) return [];
-    let songs = hebrewSheets;
+    let unichordRows = [];
+    let ugRows = [];
     if (base === '/catalog') {
-      try {
-        const rows = await request('/catalog/hebrew?' + new URLSearchParams({ q: query }), signal, 6500);
-        songs = [...rows, ...songs];
-      } catch { signal?.throwIfAborted(); }
+      const [uRes, ugRes] = await Promise.allSettled([
+        request('/catalog/hebrew?' + new URLSearchParams({ q: query }), signal, 6500),
+        request('/catalog/ug/search?' + new URLSearchParams({ q: query }), signal, 6500)
+      ]);
+      signal?.throwIfAborted();
+      if (uRes.status === 'fulfilled' && Array.isArray(uRes.value)) unichordRows = uRes.value;
+      if (ugRes.status === 'fulfilled' && Array.isArray(ugRes.value)) ugRows = ugRes.value;
     }
-    return [...new Map(songs.filter(song => matchScore(query, song) > 0).map(song => [song.slug || song.url, song])).values()]
-      .sort((a, b) => matchScore(query, b) - matchScore(query, a))
-      .slice(0, 10);
+    // Prefer Unichord when the exact same Hebrew song exists on both, then include all Ultimate Guitar matches
+    const deduped = new Map();
+    for (const song of [...unichordRows, ...hebrewSheets, ...ugRows]) {
+      const score = matchScore(query, song);
+      if (score <= 0) continue;
+      const key = `${searchKey(song.title)}|${searchKey(song.artist)}`;
+      if (!deduped.has(key)) deduped.set(key, { song, score });
+    }
+    return [...deduped.values()]
+      .sort((a, b) => {
+        const aBoost = a.song.source === 'unichord' ? 10 : Math.min(8, (a.song.rating || 0) * 1.5);
+        const bBoost = b.song.source === 'unichord' ? 10 : Math.min(8, (b.song.rating || 0) * 1.5);
+        return (b.score + bBoost) - (a.score + aBoost);
+      })
+      .slice(0, 12)
+      .map(item => item.song);
   }
 
   async function loadHebrewChart(song, { base, signal } = {}) {
@@ -1801,7 +1930,27 @@ globalThis.chordCatalog = (() => {
       videoId: data.videoId || null,
       url: data.url || song.url,
       sections: parsed.sections,
-      barSections: parsed.barSections
+      barSections: parsed.barSections,
+      source: 'unichord'
+    };
+  }
+
+  async function loadUltimateGuitarChart(song, { base, signal } = {}) {
+    const ref = song?.tabPath || song?.id;
+    if (base !== '/catalog' || !ref) return null;
+    const data = await request('/catalog/ug/tab?' + new URLSearchParams({ id: String(ref) }), signal, 8000);
+    if (!data?.content) return null;
+    const parsed = window.songSheets.parseUltimateGuitarChart(data.content);
+    if (!parsed.sections.length) return null;
+    return {
+      title: data.title || song.title,
+      artist: data.artist || song.artist || '',
+      key: data.key || parsed.key,
+      preferredCapo: data.capo || 0,
+      url: data.url || song.url,
+      sections: parsed.sections,
+      barSections: parsed.barSections,
+      source: 'ug'
     };
   }
 
@@ -1945,8 +2094,12 @@ globalThis.chordCatalog = (() => {
     // Skip English-only catalogs (wbou, HuggingFace Spotify/Chordonomicon) for Hebrew queries
     if (/\p{Script=Hebrew}/u.test(query)) return [];
 
-    // Server mode: try proxied wbou API first
+    // Server mode: try fast Ultimate Guitar public chords first (~300ms), then wbou
     if (base === '/catalog') {
+      try {
+        const ugRows = await request('/catalog/ug/search?' + new URLSearchParams({ q: query }), signal, 6500);
+        if (Array.isArray(ugRows) && ugRows.length) return ugRows;
+      } catch { signal?.throwIfAborted(); }
       try {
         const results = primaryResults(await request(`${base}/api/search?` + new URLSearchParams({ q: query, limit: '8' }), signal, 6500));
         const matched = results.filter(song => matchScore(query, song) > 0);
@@ -2031,7 +2184,7 @@ globalThis.chordCatalog = (() => {
     } catch { signal?.throwIfAborted(); return fallback; }
   }
 
-  return { find, chart, searchKey, cleanTrackTitle, normalizeSong, publishedHebrew, loadHebrewChart, parseHarteChord, parsePythonDict };
+  return { find, chart, searchKey, cleanTrackTitle, normalizeSong, publishedHebrew, loadHebrewChart, loadUltimateGuitarChart, parseHarteChord, parsePythonDict };
 })();
 </script>
 
@@ -2320,7 +2473,7 @@ const item = (tag, className, text) => Object.assign(document.createElement(tag)
 const sheet = el('sheet');
 const { normalizeSymbol, parseChord, displayNote, keySpelling, chordName, basicQuality, estimateKey } = window.chordTheory;
 const { chartFromText, alignSongLyrics, parseLrc, practiceSheet } = window.songSheets;
-const { find: findCatalogChords, chart: loadCatalogChords, searchKey: simpleText, cleanTrackTitle, publishedHebrew, loadHebrewChart } = globalThis.chordCatalog;
+const { find: findCatalogChords, chart: loadCatalogChords, searchKey: simpleText, cleanTrackTitle, publishedHebrew, loadHebrewChart, loadUltimateGuitarChart } = globalThis.chordCatalog;
 
 const hebrew = {
   'Find a song. Play it.': 'מוצאים שיר ומנגנים',
@@ -2450,6 +2603,7 @@ const hebrew = {
   'Aligned chord & lyric sheet': 'דף אקורדים ומילים מתואם',
   'Chords & lyrics dataset': 'מאגר אקורדים ומילים',
   'Published Hebrew chord sheet': 'דף אקורדים בעברית (יוניקורד)',
+  'Published chord sheet (Ultimate Guitar)': 'דף אקורדים (Ultimate Guitar)',
   'Lyrics synced with detected chords': 'מילים מתוזמנות עם האקורדים שזוהו'
 };
 
@@ -3563,7 +3717,49 @@ async function addCatalogLyrics(song, signal) {
   status('Lyrics unavailable for this version.');
 }
 
+const cachedUgSongs = new Map();
+async function openUgMatch(match, query, signal) {
+  if (window.CHORDRIPPER_LOCAL || !match?.id) {
+    if (match?.url) window.open(match.url, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  const key = String(match.id);
+  const cached = cachedUgSongs.get(key);
+  if (cached) {
+    selectedCatalog = null;
+    onlineLink = null;
+    selectSong(cached);
+    status();
+    return;
+  }
+  status('Loading chord chart…', true);
+  try {
+    const loaded = await loadUltimateGuitarChart(match, catalogOptions(signal));
+    if (signal.aborted) return;
+    if (loaded?.sections?.length) {
+      const song = {
+        title: loaded.title,
+        artist: loaded.artist,
+        key: loaded.key,
+        preferredCapo: loaded.preferredCapo || 0,
+        sections: loaded.sections,
+        barSections: loaded.barSections,
+        catalog: true,
+        chartNote: 'Published chord sheet (Ultimate Guitar)'
+      };
+      cachedUgSongs.set(key, song);
+      selectedCatalog = null;
+      onlineLink = null;
+      selectSong(song);
+      status();
+      return;
+    }
+  } catch { if (signal.aborted) return; }
+  await searchRecordings(query, signal);
+}
+
 async function openChordMatch(match, query, signal) {
+  if (match?.source === 'ug') { await openUgMatch(match, query, signal); return; }
   selectedCatalog = match.lrcTrack || null;
   // Fast path: aligned chord & lyric sheet already includes chords, lyrics, sections, and capo!
   if (match.lyricSections?.length) {
@@ -3614,6 +3810,7 @@ async function openChordMatch(match, query, signal) {
 
 const cachedHebrewSongs = new Map();
 async function openHebrewMatch(match, query, signal) {
+  if (match?.source === 'ug') { await openUgMatch(match, query, signal); return; }
   if (window.CHORDRIPPER_LOCAL || !match?.slug) {
     if (match?.url) window.open(match.url, '_blank', 'noopener,noreferrer');
     return;
@@ -3684,17 +3881,22 @@ async function searchSongs(query, signal) {
         const a = simpleText(song.artist);
         return ct === normalized || `${ct} ${a}` === normalized || `${a} ${ct}` === normalized;
       });
-      if (!window.CHORDRIPPER_LOCAL && (exactHebrew || published.length === 1) && (exactHebrew || published[0]).slug) {
-        await openHebrewMatch(exactHebrew || published[0], query, signal);
+      const autoPick = exactHebrew || (published.length === 1 ? published[0] : null);
+      if (!window.CHORDRIPPER_LOCAL && autoPick && (autoPick.slug || autoPick.source === 'ug')) {
+        await openHebrewMatch(autoPick, query, signal);
         return;
       }
       const buttons = published.map(match => {
-        if (!window.CHORDRIPPER_LOCAL && match.slug) {
+        if (!window.CHORDRIPPER_LOCAL && (match.slug || match.source === 'ug')) {
           const button = item('button', 'result', '');
           button.type = 'button';
           const title = item('div', '', '');
           title.dir = 'rtl';
-          title.append(item('strong', '', match.title), item('span', '', match.artist));
+          const metaBits = [
+            match.artist,
+            match.rating && `★ ${match.rating}`
+          ].filter(Boolean);
+          title.append(item('strong', '', match.title), item('span', '', metaBits.join(' · ')));
           button.append(title, item('span', 'result-action', t('Show chords')));
           button.addEventListener('click', () => { hideResults(); openHebrewMatch(match, query, begin()); });
           return button;

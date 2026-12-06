@@ -252,6 +252,124 @@ async function hebrewSong(rawSlug) {
   return json(song);
 }
 
+const ugSearchCache = new Map();
+const ugTabCache = new Map();
+const ugIdPattern = /^\d{1,12}$/;
+const ugPathPattern = /^(?:[a-z0-9_-]+\/)?[a-z0-9_-]{1,180}$/i;
+
+function extractUgPath(tabUrl, fallbackId) {
+  try {
+    const parsed = new URL(tabUrl);
+    if (parsed.hostname === 'tabs.ultimate-guitar.com' && parsed.pathname.startsWith('/tab/')) {
+      const rel = parsed.pathname.slice(5).replace(/^\/+|\/+$/g, '');
+      if (ugPathPattern.test(rel)) return rel;
+    }
+  } catch {}
+  return ugIdPattern.test(fallbackId) ? fallbackId : '';
+}
+
+function extractUgStore(html) {
+  const match = /class="js-store"[^>]*data-content="([^"]+)"/.exec(html);
+  if (!match) return null;
+  try {
+    return JSON.parse(decodeEntities(match[1]));
+  } catch {
+    return null;
+  }
+}
+
+async function ugSearch(query) {
+  const terms = hebrewTokens(query);
+  if (!terms.length) return json([]);
+  const cacheKey = terms.join(' ');
+  const cached = cacheGet(ugSearchCache, cacheKey);
+  if (cached) return json(cached);
+
+  const url = 'https://www.ultimate-guitar.com/search.php?' + new URLSearchParams({
+    search_type: 'title',
+    value: query
+  });
+  const response = await fetch(url, { headers: unichordHeaders, signal: AbortSignal.timeout(7000) });
+  if (!response.ok) return json([]);
+  const store = extractUgStore(await response.text());
+  const rawResults = store?.store?.page?.data?.results;
+  if (!Array.isArray(rawResults)) return json([]);
+
+  // Deduplicate by (song_name, artist_name), keeping the highest-rated/most-voted Chords version
+  const bestBySong = new Map();
+  for (const entry of rawResults) {
+    if (entry?.type !== 'Chords') continue;
+    const id = String(entry.id ?? '');
+    if (!ugIdPattern.test(id)) continue;
+    const tabPath = extractUgPath(entry.tab_url || '', id);
+    if (!tabPath) continue;
+    const title = String(entry.song_name || '').trim();
+    const artist = String(entry.artist_name || '').trim();
+    if (!title) continue;
+    const relevance = scoreHebrewMatch(terms, title, artist);
+    if (relevance <= 0) continue;
+    const rating = Number(entry.rating) || 0;
+    const votes = Number(entry.votes) || 0;
+    const quality = rating * Math.log10(votes + 2);
+    const dedupeKey = `${hebrewTokens(title).join(' ')}|${hebrewTokens(artist).join(' ')}`;
+    const prev = bestBySong.get(dedupeKey);
+    if (!prev || quality > prev.quality) {
+      bestBySong.set(dedupeKey, {
+        id,
+        tabPath,
+        title,
+        artist,
+        rating: rating ? Number(rating.toFixed(1)) : undefined,
+        votes: votes || undefined,
+        url: `https://tabs.ultimate-guitar.com/tab/${tabPath}`,
+        source: 'ug',
+        relevance,
+        quality
+      });
+    }
+  }
+
+  const ranked = [...bestBySong.values()]
+    .sort((a, b) => (b.relevance + Math.min(40, b.quality * 3)) - (a.relevance + Math.min(40, a.quality * 3)))
+    .slice(0, 12)
+    .map(({ relevance, quality, ...item }) => item);
+
+  cacheSet(ugSearchCache, cacheKey, ranked, 10 * 60_000);
+  return json(ranked);
+}
+
+async function ugTab(rawRef) {
+  const ref = String(rawRef || '').trim().replace(/^\/+|\/+$/g, '');
+  if (!ugPathPattern.test(ref) || ref.includes('..')) return json({ error: 'Invalid tab ID.' }, 400);
+  const cached = cacheGet(ugTabCache, ref);
+  if (cached) return json(cached);
+
+  const url = `https://tabs.ultimate-guitar.com/tab/${ref}`;
+  const response = await fetch(url, { headers: unichordHeaders, signal: AbortSignal.timeout(7000) });
+  if (!response.ok) return json({ error: 'Chord sheet could not be loaded.' }, 502);
+  const store = extractUgStore(await response.text());
+  const data = store?.store?.page?.data;
+  const content = data?.tab_view?.wiki_tab?.content;
+  if (typeof content !== 'string' || !content.trim()) {
+    return json({ error: 'Chord sheet content was not found.' }, 404);
+  }
+  const capoNum = Number.parseInt(String(data?.tab_view?.meta?.capo ?? '0'), 10);
+  const capo = Number.isInteger(capoNum) && capoNum >= 0 && capoNum <= 7 ? capoNum : 0;
+  const tab = {
+    id: String(data?.tab?.id || ref),
+    title: String(data?.tab?.song_name || '').trim(),
+    artist: String(data?.tab?.artist_name || '').trim(),
+    key: String(data?.tab?.tonality_name || data?.tab_view?.meta?.tonality || '').trim() || undefined,
+    capo,
+    content: content.replace(/\r\n?/g, '\n'),
+    url: typeof data?.tab?.tab_url === 'string' ? data.tab.tab_url : url,
+    source: 'ug'
+  };
+  cacheSet(ugTabCache, ref, tab, 30 * 60_000);
+  return json(tab);
+}
+
+
 
 async function videoSearch(query, env, language) {
   if (env.YOUTUBE_API_KEY) {
@@ -526,6 +644,16 @@ export default {
         if (url.pathname === '/catalog/hebrew/song') {
           const slug = url.searchParams.get('slug')?.trim();
           return slug ? await hebrewSong(slug) : json({ error: 'Missing Hebrew song slug.' }, 400);
+        }
+
+        if (url.pathname === '/catalog/ug/search') {
+          const query = url.searchParams.get('q')?.trim();
+          return query && query.length <= 300 ? await ugSearch(query) : json([]);
+        }
+
+        if (url.pathname === '/catalog/ug/tab') {
+          const id = url.searchParams.get('id')?.trim();
+          return id ? await ugTab(id) : json({ error: 'Missing tab ID.' }, 400);
         }
 
         if (url.pathname === '/catalog/api/search') {
