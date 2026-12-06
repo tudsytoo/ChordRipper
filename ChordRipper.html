@@ -879,7 +879,7 @@ button.shape.strumming {
 </main>
 
 <script>
-window.CHORDRIPPER_LOCAL = true;
+window.CHORDRIPPER_LOCAL = location.protocol === 'file:' || /\.github\.io$/i.test(location.hostname);
 </script>
 
 <script>
